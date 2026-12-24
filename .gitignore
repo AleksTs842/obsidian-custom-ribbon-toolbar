@@ -1,0 +1,10 @@
+node_modules/
+*.map
+.DS_Store
+data.json
+tests/.build/
+dist/
+.eslintcache
+*.tsbuildinfo
+npm-debug.log*
+_plans/

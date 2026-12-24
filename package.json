@@ -1,0 +1,43 @@
+{
+  "name": "custom-ribbon-toolbar",
+  "version": "1.0.0",
+  "description": "Add a customizable ribbon toolbar for Markdown editing, with configurable tabs, groups, buttons, and a compact reading toolbar.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+    "typecheck": "tsc --noEmit --skipLibCheck",
+    "lint": "eslint . --max-warnings 0",
+    "test": "node tests/run.mjs",
+    "verify-release": "node build/verify-release.mjs",
+    "package": "npm run build && node release-local.mjs && npm run verify-release",
+    "check": "npm run lint && npm test && npm run package"
+  },
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "keywords": [
+    "obsidian",
+    "plugin",
+    "toolbar",
+    "ribbon",
+    "markdown"
+  ],
+  "author": "AleksTs842",
+  "license": "MIT",
+  "devDependencies": {
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "jsdom": "^31.0.1",
+    "obsidian": "^1.16.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.70.1"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}

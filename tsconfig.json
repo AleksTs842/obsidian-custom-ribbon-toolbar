@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "module": "ESNext",
+    "target": "ES2018",
+    "allowJs": false,
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "moduleResolution": "node",
+    "importHelpers": false,
+    "isolatedModules": true,
+    "strict": true,
+    "strictNullChecks": true,
+    "lib": ["DOM", "DOM.Iterable", "ES2018", "ES2020.String", "ES2021.Intl"],
+    "types": ["node"],
+    "skipLibCheck": true,
+    "useDefineForClassFields": true
+  },
+  "include": ["src/**/*.ts"]
+}
