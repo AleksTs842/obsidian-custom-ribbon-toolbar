@@ -7,4 +7,7 @@ dist/
 .eslintcache
 *.tsbuildinfo
 npm-debug.log*
+
+# Local development
 _plans/
+AGENTS.md
