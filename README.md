@@ -193,6 +193,8 @@ Under **General**, **Export…** downloads or copies a JSON settings backup. **I
 
 Settings are stored in `data.json` and retained between updates. Individual migrations may add or update standard tabs, buttons, menus, and icons. Not every new default button is added automatically; use **Add built-in** for missing actions.
 
+To update from Obsidian, open **Settings → Community plugins**, select **Check for updates**, and update **Custom Ribbon Toolbar** from the list. For a manual update, download `main.js`, `manifest.json`, and `styles.css` from the new release, turn off **Custom Ribbon Toolbar** under **Settings → Community plugins**, replace those three files in the plugin folder, then turn the plugin back on. Keep the existing `data.json`.
+
 **Reset to defaults** restores the three toolbars and resets group label display and truncation, hotkey display, wrapping, hidden properties, table sorting, and floating placement. It preserves language, reading toolbar mode and alignment, exclusions, floating toolbar enablement, chains, link preferences, and color/font history.
 
 ## Privacy and permissions
@@ -226,12 +228,20 @@ npm ci --ignore-scripts
 npm run package
 ```
 
-Copy the contents of `dist/custom-ribbon-toolbar/` into the plugin folder. To build only `main.js`, use `npm run build`; `npm run dev` rebuilds it as you edit. Run `npm run check` to run all checks and package the plugin. See [RELEASING.md](RELEASING.md) for validation and release instructions.
+Copy only `main.js`, `manifest.json`, and `styles.css` from `dist/custom-ribbon-toolbar/` into the plugin folder and keep the existing `data.json`. The `dist/custom-ribbon-toolbar/` folder also contains `LICENSE` for local verification. To build only `main.js`, use `npm run build`; `npm run dev` rebuilds it as you edit. Run `npm run check` to run all checks and package the plugin. See [RELEASING.md](RELEASING.md) for validation and release instructions.
+
+## Acknowledgements
+
+Thanks to AwesomeDog for [Awesome Format Bar](https://github.com/AwesomeDog/obsidian-awesome-format-bar), the main inspiration for Custom Ribbon Toolbar. Local font support, the table size picker, table text parsing, and bare URL linking are adapted from [Awesome Format Bar at revision 8223c78](https://github.com/AwesomeDog/obsidian-awesome-format-bar/tree/8223c783396b6d881bace9096300ec4b09a3952a), licensed under the MIT License.
+
+Thanks to NatLee for [Word Mode](https://github.com/NatLee/obsidian-word-mode), which influenced the toolbar’s design. Custom Ribbon Toolbar adapts some of its CSS.
+
+The plugin includes icons from [Lucide](https://lucide.dev/), some of which are based on [Feather](https://feathericons.com/).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Custom Ribbon Toolbar is released under the [MIT License](LICENSE).
 
-[Awesome Format Bar](https://github.com/AwesomeDog/obsidian-awesome-format-bar) by AwesomeDog ([MIT](https://github.com/AwesomeDog/obsidian-awesome-format-bar/blob/main/LICENSE)) was the main source of inspiration for this plugin. [Word Mode](https://github.com/NatLee/obsidian-word-mode) by NatLee (MIT) also influenced the visual design, and parts of the CSS are adapted from it.
+Copyright © 2026 AleksTs842.
 
-Bundled SVG icons come from [Lucide](https://lucide.dev/) (ISC), including icons derived from Feather (MIT). Full license notices for the adapted CSS and bundled icons are included in LICENSE and the built `main.js`.
+See [Third-party notices](THIRD_PARTY_NOTICES.md) for third-party licenses and copyright notices.

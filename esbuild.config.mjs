@@ -4,7 +4,10 @@ import { readFileSync } from 'node:fs';
 import { workerSourcePlugin } from './build/worker-source.mjs';
 
 const production = process.argv[2] === 'production';
-const license = readFileSync(new URL('./LICENSE', import.meta.url), 'utf8').trim();
+const normalizeNotice = value => value.replace(/\r\n/g, '\n').trim();
+const license = ['LICENSE', 'THIRD_PARTY_NOTICES.md']
+  .map(file => normalizeNotice(readFileSync(new URL(`./${file}`, import.meta.url), 'utf8')))
+  .join('\n\n---\n\n');
 
 const context = await esbuild.context({
   entryPoints: ['src/main.ts'],

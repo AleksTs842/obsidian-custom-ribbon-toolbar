@@ -3,7 +3,7 @@ import { addIcon, getIconIds, removeIcon, setIcon, setTooltip } from 'obsidian';
 let iconSet: Set<string> | null = null;
 const customIconNames = new Map<string, string>();
 
-/** Icons missing from some bundled Lucide sets. See LICENSE for Lucide/Feather notices. */
+/** Icons missing from some bundled Lucide sets. See THIRD_PARTY_NOTICES.md for Lucide/Feather notices. */
 const ICON_SVGS: Readonly<Record<string, string>> = {
   combine:
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'

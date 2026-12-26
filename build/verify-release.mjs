@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,9 +46,47 @@ for (const file of files) {
 }
 
 const normalize = value => value.replace(/\r\n/g, '\n');
+const digest = value => createHash('sha256').update(normalize(value).trim(), 'utf8').digest('hex');
+const noticeSeparator = '\n\n---\n\n';
+
+export function assertNotices(project, notices, css, bundle) {
+  assert.equal(
+    digest(project),
+    '6fb2f19c54ebe0461aa7f54cc0ccee7f2174b203a08ca269baeb67e87cdb2bc7',
+    'Incomplete project MIT',
+  );
+
+  const noticesText = normalize(notices).trim();
+  const blocks = noticesText.split(noticeSeparator);
+  assert.equal(blocks.length, 4, 'Expected three original notice blocks and the Awesome Format Bar notice');
+  assert.equal(
+    digest(blocks.slice(0, 3).join(noticeSeparator)),
+    '9c5546dca326d7042a92f0c1d31c58dee4c8a5218e490bebfb8159b434f11544',
+    'Incomplete original third-party notices',
+  );
+  assert.equal(
+    digest(blocks[3]),
+    '53892f64a9adab2dcd3532223a31f3082c81599c1bff973773fa73152d972f0a',
+    'Incomplete Awesome Format Bar notice',
+  );
+
+  const cssNotice = normalize(css).match(/^\/\*![\s\S]*?\*\//)?.[0] ?? '';
+  assert.equal(
+    digest(cssNotice),
+    '35a35f4129914816d50c5b491a26a18b53444ee1b082f6075fece80d7168b5f5',
+    'Incomplete styles.css notice',
+  );
+
+  const projectText = normalize(project).trim();
+  const expectedBanner = `/*!\n${projectText}${noticeSeparator}${noticesText}\n*/`;
+  assert.ok(
+    normalize(bundle).startsWith(expectedBanner),
+    'main.js must preserve the full license notice',
+  );
+}
+
 const bundle = normalize(read('main.js'));
-const license = normalize(read('LICENSE')).trim();
-assert.ok(bundle.startsWith(`/*!\n${license}\n*/`), 'main.js must preserve the full license notice');
+assertNotices(read('LICENSE'), read('THIRD_PARTY_NOTICES.md'), read('styles.css'), bundle);
 assert.ok(!bundle.includes('sourceMappingURL='), 'Release build must not include development source maps');
 new Script(bundle, { filename: 'main.js' });
 
