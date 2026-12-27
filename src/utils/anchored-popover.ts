@@ -37,17 +37,14 @@ export function openAnchoredPopover(options: AnchoredPopoverOptions): AnchoredPo
     ? doc.fullscreenElement
     : doc.body;
 
-  const root = doc.createElement('div');
-  root.className = `crt-popover ${options.className ?? ''}`.trim();
-  root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', options.ariaLabel);
-  root.tabIndex = -1;
-  host.appendChild(root);
+  const root = host.createDiv({ cls: `crt-popover ${options.className ?? ''}`.trim() }, node => {
+    node.setAttribute('role', 'dialog');
+    node.setAttribute('aria-label', options.ariaLabel);
+    node.tabIndex = -1;
+  });
   anchor.classList.add('is-popover-open');
 
-  const body = doc.createElement('div');
-  body.className = 'crt-popover-body';
-  root.appendChild(body);
+  const body = root.createDiv({ cls: 'crt-popover-body' });
 
   let closed = false;
 

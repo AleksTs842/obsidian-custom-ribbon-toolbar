@@ -142,9 +142,24 @@ async function main(): Promise<void> {
   settings.floating.enabled = true;
   plugin.loadData = async () => settings;
   await plugin.onload();
+  const assertViewBarBeforeContent = (view: MarkdownView): void => {
+    const bars = view.containerEl.querySelectorAll<HTMLElement>(':scope > .crt-viewbar');
+    assert.equal(bars.length, 1);
+    const bar = bars[0];
+    assert.equal(bar.nextSibling, view.contentEl);
+    assert.equal(bar.querySelectorAll(':scope > .crt-ribbon').length, 1);
+    assert.equal(bar.querySelectorAll(':scope > .crt-compact').length, 1);
+    assert.deepEqual(
+      Array.from(bar.children)
+        .filter(child => child.classList.contains('crt-ribbon') || child.classList.contains('crt-compact'))
+        .map(child => (child.classList.contains('crt-ribbon') ? 'crt-ribbon' : 'crt-compact')),
+      ['crt-ribbon', 'crt-compact'],
+    );
+  };
   for (const [view, win] of [[first, primary], [second, secondary]] as const) {
     assertWindowElements(view.containerEl.querySelector<HTMLElement>('.crt-viewbar')!, win);
     assertWindowElements(view.containerEl.querySelector<HTMLElement>('.crt-floating')!, win);
+    assertViewBarBeforeContent(view);
     assert.ok(win.document.body.classList.contains('crt-hide-reading-properties'));
   }
   assert.equal(mainResources.resizeObservers.size, 1);
@@ -247,6 +262,8 @@ async function main(): Promise<void> {
     const root = secondary.document.querySelector<HTMLElement>('.crt-properties-popover');
     assert.ok(root);
     assert.equal(primary.document.querySelector('.crt-properties-popover'), null);
+    assert.equal(root.querySelectorAll(':scope > .crt-popover-body').length, 1);
+    assert.equal(root.querySelector(':scope > .crt-popover-body')?.ownerDocument, secondary.document);
     assertWindowElements(root, secondary);
     return root;
   };
@@ -323,11 +340,27 @@ async function main(): Promise<void> {
 
   // Download links are created in the export dialog's document.
   let downloadedIn: Document | null = null;
+  let downloadedConnected = false;
+  let downloadedName: string | null = null;
+  let downloadedHref: string | null = null;
   const click = secondary.HTMLAnchorElement.prototype.click;
-  secondary.HTMLAnchorElement.prototype.click = function (): void { downloadedIn = this.ownerDocument; };
-  downloadText('settings.json', '{}', secondary.document);
-  secondary.HTMLAnchorElement.prototype.click = click;
+  try {
+    secondary.HTMLAnchorElement.prototype.click = function (): void {
+      downloadedIn = this.ownerDocument;
+      downloadedConnected = this.isConnected;
+      downloadedName = this.download;
+      downloadedHref = this.href;
+    };
+    downloadText('settings.json', '{}', secondary.document);
+  } finally {
+    secondary.HTMLAnchorElement.prototype.click = click;
+  }
   assert.equal(downloadedIn, secondary.document);
+  assert.equal(downloadedConnected, true);
+  assert.equal(downloadedName, 'settings.json');
+  assert.ok(downloadedHref?.startsWith('blob:'));
+  assert.equal(primary.document.querySelector('.crt-download-link'), null);
+  assert.equal(secondary.document.querySelector('.crt-download-link'), null);
 
   // Moving an existing MarkdownView requires replacing the bars and their window subscriptions.
   const oldBar = second.containerEl.querySelector<HTMLElement>('.crt-viewbar')!;
@@ -344,6 +377,7 @@ async function main(): Promise<void> {
   assert.equal((movingMenu as unknown as { hidden: boolean }).hidden, true);
   assertWindowElements(second.containerEl.querySelector<HTMLElement>('.crt-viewbar')!, primary);
   assertWindowElements(second.containerEl.querySelector<HTMLElement>('.crt-floating')!, primary);
+  assertViewBarBeforeContent(second);
   assert.equal(otherResources.resizeObservers.size, 0);
   assert.equal(otherResources.mutations.size, 0);
   assert.equal(otherResources.count('selectionchange'), 0);
@@ -351,6 +385,21 @@ async function main(): Promise<void> {
   assert.equal(mainResources.resizeObservers.size, 2);
   assert.equal(mainResources.mutations.size, 2);
   assert.equal(mainResources.count('selectionchange'), 2);
+
+  const third = makeView(app, secondary.document, 'third.md');
+  views.push(third);
+  plugin.refreshBars();
+  const thirdBar = third.containerEl.querySelector<HTMLElement>('.crt-viewbar');
+  const thirdFloating = third.containerEl.querySelector<HTMLElement>('.crt-floating');
+  assert.ok(thirdBar);
+  assert.ok(thirdFloating);
+  assert.equal(thirdBar.isConnected, true);
+  assert.equal(thirdFloating.isConnected, true);
+  assertWindowElements(thirdBar, secondary);
+  assertWindowElements(thirdFloating, secondary);
+  assert.equal(otherResources.count('selectionchange'), 1);
+  assert.equal(otherResources.resizeObservers.size, 1);
+  assert.equal(otherResources.mutations.size, 1);
 
   // Window closure only closes UI in that window, then unload cleans both documents.
   const kept = new PromptModal(app, { title: 'Primary', onSubmit() {} });
@@ -360,10 +409,30 @@ async function main(): Promise<void> {
   closed.open();
   secondary.document.body.appendChild(closed.modalEl);
   openTableGridPicker(anchor, () => {});
+  views = views.filter(view => view !== third);
   emit('window-close', {}, secondary);
   assert.equal(closed.modalEl.isConnected, false);
   assert.equal(kept.modalEl.isConnected, true);
+  assert.equal(thirdBar.isConnected, false);
+  assert.equal(thirdFloating.isConnected, false);
+  assert.equal(third.containerEl.querySelector('.crt-viewbar'), null);
+  assert.equal(third.containerEl.querySelector('.crt-floating'), null);
+  assert.equal(secondary.document.querySelector('.crt-viewbar'), null);
+  assert.equal(secondary.document.querySelector('.crt-floating'), null);
   assert.equal(secondary.document.querySelector('.crt-popover'), null);
+  assert.equal(otherResources.count('selectionchange'), 0);
+  assert.equal(otherResources.count('pointerdown'), 0);
+  assert.equal(otherResources.count('keydown'), 0);
+  assert.equal(otherResources.count('scroll'), 0);
+  assert.equal(otherResources.count('click'), 0);
+  assert.equal(otherResources.resizeObservers.size, 0);
+  assert.equal(otherResources.mutations.size, 0);
+  assert.equal(otherResources.frames.size, 0);
+  assert.equal(primary.document.querySelectorAll('.crt-viewbar').length, 2);
+  assert.equal(primary.document.querySelectorAll('.crt-floating').length, 2);
+  assert.equal(first.containerEl.querySelectorAll(':scope > .crt-viewbar').length, 1);
+  assert.equal(second.containerEl.querySelectorAll(':scope > .crt-viewbar').length, 1);
+  assert.equal(mainResources.count('selectionchange'), 2);
   assert.equal(secondary.document.body.classList.contains('crt-hide-reading-properties'), false);
   plugin.settings.reading.hideProperties = true;
   plugin.refreshBars();

@@ -17,6 +17,11 @@ interface ElementFactories {
     options?: DomElementOptions,
     callback?: (element: HTMLDivElement) => void,
   ): HTMLDivElement;
+  createSpan(
+    this: HTMLElement,
+    options?: DomElementOptions,
+    callback?: (element: HTMLSpanElement) => void,
+  ): HTMLSpanElement;
 }
 
 export function installDomFactories(win: NonNullable<Document['defaultView']>): void {
@@ -51,5 +56,13 @@ export function installDomFactories(win: NonNullable<Document['defaultView']>): 
     callback?: (element: HTMLDivElement) => void,
   ): HTMLDivElement {
     return this.createEl('div', options, callback);
+  };
+
+  proto.createSpan = function (
+    this: HTMLElement,
+    options?: DomElementOptions,
+    callback?: (element: HTMLSpanElement) => void,
+  ): HTMLSpanElement {
+    return this.createEl('span', options, callback);
   };
 }

@@ -107,7 +107,27 @@ async function main(): Promise<void> {
   const { serializeSettings } = await import('../src/config/transfer');
   const { defaultIconForButton } = await import('../src/settings/default-icon');
   const { formatHotkey, hotkeysForCommand } = await import('../src/utils/hotkeys');
+  const { el } = await import('../src/utils/dom');
   const obsidian = await import('obsidian');
+
+  const elParent = doc.createElement('div');
+  const elChild = el('span', 'el-child', elParent, '<b>text</b>');
+  assert.equal(elParent.childNodes.length, 1);
+  assert.equal(elParent.firstElementChild, elChild);
+  assert.equal(elChild.className, 'el-child');
+  assert.equal(elChild.textContent, '<b>text</b>');
+  assert.equal(elChild.querySelector('b'), null);
+  assert.equal(elChild.ownerDocument, doc);
+
+  const detached = el('div', 'el-detached', undefined, '');
+  assert.equal(detached.parentNode, null);
+  assert.equal(detached.className, 'el-detached');
+  assert.equal(detached.textContent, '');
+  assert.equal(detached.ownerDocument, doc);
+  const detachedLiteral = el('div', undefined, undefined, '<b>text</b>');
+  assert.equal(detachedLiteral.parentNode, null);
+  assert.equal(detachedLiteral.textContent, '<b>text</b>');
+  assert.equal(detachedLiteral.querySelector('b'), null);
 
   const commands = [
     { id: 'editor:undo', name: 'Undo', icon: 'undo-2' },
@@ -298,6 +318,8 @@ async function main(): Promise<void> {
     Array.from(bar.root.querySelectorAll<HTMLElement>('.crt-tab'))
       .map(tab => tab.dataset.tabId ?? '');
   const ribbon = new RibbonView(plugin, view);
+  assert.equal(ribbon.root.parentNode, null);
+  assert.equal(ribbon.root.ownerDocument, view.containerEl.ownerDocument);
   ribbon.render();
   assert.equal(ribbon.root.querySelectorAll('.crt-tab').length, 4);
   assert.deepEqual(ribbon.getVisibleTabIds(), renderedTabIds(ribbon));
@@ -846,6 +868,8 @@ async function main(): Promise<void> {
   assert.ok(bulkSelection.every(button => button.kind !== 'menu'));
 
   const compact = new CompactBar(plugin, view);
+  assert.equal(compact.root.parentNode, null);
+  assert.equal(compact.root.ownerDocument, view.containerEl.ownerDocument);
   compact.render();
   assert.equal(compact.root.querySelectorAll('.crt-btn').length, 6);
   assert.ok(compact.root.querySelector('[data-builtin-id="set-edit-mode"]'));

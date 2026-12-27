@@ -95,14 +95,13 @@ export class FloatingBar {
     this.win = this.doc.defaultView ?? window;
 
     this.host.addClass('crt-floating-host');
-    this.root = this.doc.createElement('div');
-    this.root.className = 'crt-floating is-hidden';
-    this.root.setAttribute('role', 'toolbar');
-    this.root.setAttribute('aria-label', t('floating.toolbarLabel'));
-    this.root.setAttribute('aria-hidden', 'true');
-    this.root.addEventListener('mousedown', preserveSelectionOnEmptyArea);
-    this.root.addEventListener('pointerdown', preserveSelectionOnEmptyArea);
-    this.host.appendChild(this.root);
+    this.root = this.host.createDiv({ cls: 'crt-floating is-hidden' }, root => {
+      root.setAttribute('role', 'toolbar');
+      root.setAttribute('aria-label', t('floating.toolbarLabel'));
+      root.setAttribute('aria-hidden', 'true');
+      root.addEventListener('mousedown', preserveSelectionOnEmptyArea);
+      root.addEventListener('pointerdown', preserveSelectionOnEmptyArea);
+    });
 
     this.doc.addEventListener('selectionchange', this.onSelectionChange);
     this.doc.addEventListener('scroll', this.onScroll, true);

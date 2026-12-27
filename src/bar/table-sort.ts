@@ -98,24 +98,19 @@ function compareRows(
   return 0;
 }
 
-function createIndicator(doc: Document, direction: SortDirection, priority: number | null): HTMLElement {
-  const indicator = doc.createElement('span');
-  indicator.className = INDICATOR_CLASS;
-  indicator.setAttribute('aria-hidden', 'true');
-
-  const icon = doc.createElement('span');
-  icon.className = 'crt-sort-icon';
-  setIcon(icon, direction === 'asc' ? 'chevron-up' : 'chevron-down');
-  indicator.appendChild(icon);
-
-  if (priority !== null) {
-    const badge = doc.createElement('span');
-    badge.className = 'crt-sort-index';
-    badge.textContent = String(priority);
-    indicator.appendChild(badge);
-  }
-
-  return indicator;
+function createIndicator(
+  header: HTMLTableCellElement,
+  direction: SortDirection,
+  priority: number | null,
+): void {
+  header.createSpan({ cls: INDICATOR_CLASS }, indicator => {
+    indicator.setAttribute('aria-hidden', 'true');
+    const icon = indicator.createSpan({ cls: 'crt-sort-icon' });
+    setIcon(icon, direction === 'asc' ? 'chevron-up' : 'chevron-down');
+    if (priority !== null) {
+      indicator.createSpan({ cls: 'crt-sort-index', text: String(priority) });
+    }
+  });
 }
 
 function renderSort(
@@ -143,7 +138,7 @@ function renderSort(
       'aria-sort',
       state.direction === 'asc' ? 'ascending' : 'descending',
     );
-    header.appendChild(createIndicator(header.ownerDocument, state.direction, showPriority ? order + 1 : null));
+    createIndicator(header, state.direction, showPriority ? order + 1 : null);
   });
 
   const body = table.tBodies[0];

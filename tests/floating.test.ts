@@ -166,6 +166,9 @@ async function main(): Promise<void> {
   };
 
   const bar = new FloatingBar(plugin as never, view as never);
+  assert.equal(view.contentEl.querySelectorAll(':scope > .crt-floating').length, 1);
+  assert.equal(bar.root.parentElement, view.contentEl);
+  assert.equal(bar.root.getAttribute('role'), 'toolbar');
   bar.refresh();
   assert.ok(view.contentEl.classList.contains('crt-floating-host'));
   assert.equal(win.getComputedStyle(bar.root).display, 'none');

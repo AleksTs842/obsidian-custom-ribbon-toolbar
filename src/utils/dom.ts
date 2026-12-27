@@ -207,11 +207,11 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   parent?: HTMLElement,
   text?: string,
 ): HTMLElementTagNameMap[K] {
-  const doc = parent?.ownerDocument ?? (typeof activeDocument === 'undefined' ? document : activeDocument);
+  if (parent) return parent.createEl(tag, { cls, text });
+  const doc = typeof activeDocument === 'undefined' ? document : activeDocument;
   const element = doc.createElement(tag);
   if (cls) element.className = cls;
   if (text !== undefined) element.textContent = text;
-  if (parent) parent.appendChild(element);
   return element;
 }
 
