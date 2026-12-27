@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import { installDomFactories } from './obsidian-dom';
 
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -8,6 +9,7 @@ async function main(): Promise<void> {
   });
   const win = dom.window as unknown as Window & typeof globalThis;
   const doc = win.document;
+  installDomFactories(win);
 
   Object.assign(globalThis, {
     window: win,
@@ -514,6 +516,7 @@ async function main(): Promise<void> {
   const secondary = new JSDOM('<div class="markdown-reading-view"><table><thead><tr><th>Name</th></tr></thead>'
     + '<tbody><tr><td>Z</td></tr><tr><td>A</td></tr></tbody></table></div>');
   const secondaryDoc = secondary.window.document;
+  installDomFactories(secondary.window);
   const secondaryRoot = secondaryDoc.querySelector<HTMLElement>('div')!;
   const secondaryTable = secondaryDoc.querySelector('table')!;
   const secondaryRows = Array.from(secondaryTable.tBodies[0].rows);
@@ -522,7 +525,13 @@ async function main(): Promise<void> {
   applyReadingTableSort(secondaryRoot);
   secondaryTable.tHead!.rows[0].cells[0].dispatchEvent(new secondary.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   assert.equal(secondaryTable.tBodies[0].rows[0], secondaryRows[1]);
+  const secondaryIndicators = secondaryTable.querySelectorAll('.crt-sort-indicator');
+  assert.equal(secondaryIndicators.length, 1);
+  const secondaryIcon = secondaryTable.querySelector('.crt-sort-icon');
+  assert.equal(secondaryIcon?.ownerDocument, secondaryDoc);
+  assert.ok(secondaryIcon instanceof secondary.window.HTMLElement);
   assert.equal(secondaryTable.querySelector('.crt-sort-indicator')?.ownerDocument, secondaryDoc);
+  assert.ok(secondaryIndicators[0] instanceof secondary.window.HTMLElement);
   resetReadingTableSort(secondaryRoot);
   assert.deepEqual(Array.from(secondaryTable.tBodies[0].rows), secondaryRows);
   secondary.window.close();

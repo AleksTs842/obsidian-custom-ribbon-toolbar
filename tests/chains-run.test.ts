@@ -10,6 +10,7 @@ import { parseChainsFile, serializeChains } from '../src/chains/transfer';
 import { chainIssue } from '../src/chains/validate';
 import { MockEditor, select } from './editor-stub';
 import { actionFixture } from './action-context';
+import { installDomFactories } from './obsidian-dom';
 
 function step(builtinId: string, params: Record<string, string | number | boolean> = {}): ChainStepConfig {
   return { id: `step-${builtinId}`, builtinId, params };
@@ -93,6 +94,7 @@ async function main(): Promise<void> {
     url: 'http://localhost/',
   });
   const win = dom.window as unknown as Window & typeof globalThis;
+  installDomFactories(win);
   Object.assign(globalThis, {
     window: win,
     document: win.document,

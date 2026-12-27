@@ -15,8 +15,10 @@ import { PromptModal } from '../src/modals/prompt';
 import { downloadText } from '../src/utils/download';
 import { asEditor, MockEditor } from './editor-stub';
 import { copySelection, pastePlainText } from '../src/actions/clipboard';
+import { installDomFactories } from './obsidian-dom';
 
 function prepareWindow(win: Window & typeof globalThis) {
+  installDomFactories(win);
   win.HTMLElement.prototype.addClass = function (...classes: string[]): void { this.classList.add(...classes); };
   win.HTMLElement.prototype.removeClass = function (...classes: string[]): void { this.classList.remove(...classes); };
   win.HTMLElement.prototype.empty = function (): void { this.replaceChildren(); };
@@ -81,8 +83,14 @@ function makeView(app: App, doc: Document, path: string): MarkdownView {
 
 function assertWindowElements(root: HTMLElement, win: Window & typeof globalThis): void {
   assert.ok(root instanceof win.HTMLElement);
+  assert.equal(root.ownerDocument, win.document, `${root.className}: root belongs to another document`);
   for (const element of root.querySelectorAll('*')) {
     assert.ok(element instanceof win.Element, `${root.className}: ${element.tagName}.${element.className} belongs to another window`);
+    assert.equal(
+      element.ownerDocument,
+      win.document,
+      `${root.className}: ${element.tagName}.${element.className} belongs to another document`,
+    );
   }
 }
 

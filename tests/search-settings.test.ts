@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import { installDomFactories } from './obsidian-dom';
 
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -9,6 +10,7 @@ async function main(): Promise<void> {
 
   const win = dom.window as unknown as Window & typeof globalThis;
   const doc = win.document;
+  installDomFactories(win);
 
   Object.assign(globalThis, {
     window: win,

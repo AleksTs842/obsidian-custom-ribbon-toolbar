@@ -6,10 +6,12 @@ import { editorInfoField, MarkdownView } from 'obsidian';
 import type { App } from 'obsidian';
 import CustomRibbonToolbarPlugin from '../src/main';
 import { asEditor, MockEditor } from './editor-stub';
+import { installDomFactories } from './obsidian-dom';
 
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
   const win = dom.window as unknown as Window & typeof globalThis;
+  installDomFactories(win);
   Object.assign(globalThis, {
     window: win, Window: win.Window, document: win.document, MutationObserver: win.MutationObserver,
     HTMLElement: win.HTMLElement, Element: win.Element, Node: win.Node,

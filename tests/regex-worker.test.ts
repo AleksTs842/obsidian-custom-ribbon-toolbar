@@ -17,6 +17,7 @@ import type { ChainConfig } from '../src/chains/types';
 import { actionFixture } from './action-context';
 import { MockEditor, select } from './editor-stub';
 import { installRegexWorkerHost, RegexWorkerHost } from './regex-worker-host';
+import { installDomFactories } from './obsidian-dom';
 import { t } from '../src/i18n';
 
 function doc(text: string): TransformScope {
@@ -36,6 +37,7 @@ const chain: ChainConfig = {
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
   const win = dom.window as unknown as Window & typeof globalThis;
+  installDomFactories(win);
   Object.assign(globalThis, { window: win, document: win.document });
   win.HTMLElement.prototype.addClass = function (...classes: string[]): void { this.classList.add(...classes); };
   win.HTMLElement.prototype.setText = function (text: string): void { this.textContent = text; };

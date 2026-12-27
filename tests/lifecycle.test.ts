@@ -16,6 +16,7 @@ import { openParamModal } from '../src/modals/params';
 import { openAnchoredPopover } from '../src/utils/anchored-popover';
 import { openPropertiesPopover, closePropertiesPopover } from '../src/actions/properties';
 import { setEditMode } from '../src/actions/view';
+import { installDomFactories } from './obsidian-dom';
 
 function makeTable(doc: Document) {
   const root = doc.createElement('div');
@@ -53,6 +54,8 @@ async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
   const secondary = new JSDOM('<!doctype html><html><body></body></html>');
   const win = dom.window as unknown as Window & typeof globalThis;
+  installDomFactories(win);
+  installDomFactories(secondary.window as unknown as NonNullable<Document['defaultView']>);
   Object.assign(globalThis, { window: win, document: win.document, Element: win.Element, Node: win.Node });
   win.HTMLElement.prototype.addClass = function (...classes: string[]): void { this.classList.add(...classes); };
   win.HTMLElement.prototype.setText = function (text: string): void { this.textContent = text; };

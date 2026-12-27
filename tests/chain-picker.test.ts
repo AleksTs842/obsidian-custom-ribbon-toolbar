@@ -6,6 +6,7 @@ import '../src/actions/builtin';
 import { getBuiltin } from '../src/actions/builtin';
 import { chainIssue } from '../src/chains/validate';
 import { ChainPickerModal } from '../src/modals/chain-picker';
+import { installDomFactories } from './obsidian-dom';
 
 function chain(
   id: string,
@@ -35,6 +36,7 @@ async function main(): Promise<void> {
     url: 'http://localhost/',
   });
   const win = dom.window as unknown as Window & typeof globalThis;
+  installDomFactories(win);
   Object.assign(globalThis, {
     window: win,
     document: win.document,

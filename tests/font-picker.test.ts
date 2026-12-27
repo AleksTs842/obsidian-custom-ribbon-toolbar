@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import type { Editor, MarkdownView } from 'obsidian';
 import type { PluginHost } from '../src/types';
 import { MockEditor } from './editor-stub';
+import { installDomFactories } from './obsidian-dom';
 
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -11,6 +12,7 @@ async function main(): Promise<void> {
   });
   const win = dom.window as unknown as Window & typeof globalThis;
   const doc = win.document;
+  installDomFactories(win);
 
   Object.assign(globalThis, {
     window: win,

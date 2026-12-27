@@ -17,12 +17,14 @@ import { formatHotkey } from '../src/utils/hotkeys';
 import { serializeSettings } from '../src/config/transfer';
 import { actionFixture } from './action-context';
 import { MockEditor } from './editor-stub';
+import { installDomFactories } from './obsidian-dom';
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
   const win = dom.window;
+  installDomFactories(win);
   Object.assign(globalThis, { window: win, document: win.document, Node: win.Node, Element: win.Element, HTMLElement: win.HTMLElement });
   win.HTMLElement.prototype.addClass = function (...classes: string[]): void { this.classList.add(...classes); };
   win.HTMLElement.prototype.removeClass = function (...classes: string[]): void { this.classList.remove(...classes); };

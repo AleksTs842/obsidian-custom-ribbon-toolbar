@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import type { ButtonConfig, PluginHost } from '../src/types';
+import { installDomFactories } from './obsidian-dom';
 
 interface TestEditor {
   text: string;
@@ -15,6 +16,7 @@ async function main(): Promise<void> {
     url: 'http://localhost/',
   });
   const win = dom.window as unknown as Window & typeof globalThis;
+  installDomFactories(win);
   const doc = win.document;
 
   Object.assign(globalThis, {

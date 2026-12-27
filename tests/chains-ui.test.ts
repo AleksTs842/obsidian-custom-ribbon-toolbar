@@ -15,6 +15,7 @@ import { extractMatchesAction } from '../src/actions/extract';
 import { runTransform } from '../src/actions/run-transform';
 import { asEditor, MockEditor, select } from './editor-stub';
 import { actionFixture } from './action-context';
+import { installDomFactories } from './obsidian-dom';
 
 function buttonByText(root: ParentNode, text: string): HTMLButtonElement {
   const found = Array.from(root.querySelectorAll('button'))
@@ -46,6 +47,7 @@ async function main(): Promise<void> {
     url: 'http://localhost/',
   });
   const win = dom.window as unknown as Window & typeof globalThis;
+  installDomFactories(win);
   Object.assign(globalThis, {
     window: win,
     document: win.document,

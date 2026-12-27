@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { Notice } from 'obsidian';
+import { installDomFactories } from './obsidian-dom';
 import CustomRibbonToolbarPlugin from '../src/main';
 import { createDefaultConfig } from '../src/config/defaults';
 import { serializeSettings } from '../src/config/transfer';
@@ -68,6 +69,7 @@ function confirmImport(modal: ImportSettingsModal | ImportChainsModal): void {
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
   const win = dom.window as unknown as Window & typeof globalThis;
+  installDomFactories(win);
   Object.assign(globalThis, { window: win, document: win.document });
   win.HTMLElement.prototype.addClass = function (...classes: string[]): void { this.classList.add(...classes); };
   win.HTMLElement.prototype.removeClass = function (...classes: string[]): void { this.classList.remove(...classes); };
