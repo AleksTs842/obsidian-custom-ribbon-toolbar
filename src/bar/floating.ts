@@ -43,7 +43,7 @@ export class FloatingBar {
   private readonly view: MarkdownView;
   private readonly host: HTMLElement;
   private readonly doc: Document;
-  private readonly win: Window & typeof globalThis;
+  private readonly win: NonNullable<Document['defaultView']>;
   private readonly resizeObserver: ResizeObserver | null;
 
   private visible = false;

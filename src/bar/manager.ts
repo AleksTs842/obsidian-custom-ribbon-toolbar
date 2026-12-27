@@ -15,7 +15,7 @@ export class ViewBar {
   private readonly plugin: PluginHost;
   private readonly view: MarkdownView;
   private readonly doc: Document;
-  private readonly win: Window & typeof globalThis;
+  private readonly win: NonNullable<Document['defaultView']>;
   private readonly container: HTMLElement;
   private readonly ribbon: RibbonView;
   private readonly compact: CompactBar;

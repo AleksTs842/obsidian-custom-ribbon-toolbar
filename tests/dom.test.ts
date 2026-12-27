@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import type { ButtonConfig, MenuItemConfig } from '../src/types';
+import { installDomFactories } from './obsidian-dom';
 
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -36,28 +37,7 @@ async function main(): Promise<void> {
   proto.empty = function (this: HTMLElement): void { this.replaceChildren(); };
   proto.setText = function (this: HTMLElement, text: string): void { this.textContent = text; };
   proto.appendText = function (this: HTMLElement, text: string): void { this.appendChild(this.ownerDocument.createTextNode(text)); };
-  proto.createEl = function (
-    this: HTMLElement,
-    tag: string,
-    options?: string | { cls?: string; text?: string },
-  ): HTMLElement {
-    const element = this.ownerDocument.createElement(tag);
-    if (typeof options === 'string') element.className = options;
-    else {
-      if (options?.cls) element.className = options.cls;
-      if (options?.text) element.textContent = options.text;
-    }
-    this.appendChild(element);
-    return element;
-  };
-  proto.createDiv = function (
-    this: HTMLElement,
-    options?: string | { cls?: string; text?: string },
-  ): HTMLElement {
-    return (this as unknown as {
-      createEl(tag: string, opts?: string | { cls?: string; text?: string }): HTMLElement;
-    }).createEl('div', options);
-  };
+  installDomFactories(win);
   proto.createSpan = function (
     this: HTMLElement,
     options?: string | { cls?: string; text?: string },
@@ -66,6 +46,45 @@ async function main(): Promise<void> {
       createEl(tag: string, opts?: string | { cls?: string; text?: string }): HTMLElement;
     }).createEl('span', options);
   };
+
+  const factoryParent = doc.createElement('div');
+  let callbackParent: Node | null = factoryParent;
+  let callbackElement: HTMLElement | null = null;
+  const factoryChild = factoryParent.createEl(
+    'section',
+    { cls: ['factory', 'child'], text: 'Factory text' },
+    element => {
+      callbackParent = element.parentNode;
+      callbackElement = element;
+    },
+  );
+  assert.equal(callbackParent, null);
+  assert.equal(callbackElement, factoryChild);
+  assert.equal(factoryParent.childNodes.length, 1);
+  assert.equal(factoryParent.firstElementChild, factoryChild);
+  assert.equal(factoryChild.className, 'factory child');
+  assert.equal(factoryChild.textContent, 'Factory text');
+  assert.equal(factoryChild.ownerDocument, doc);
+
+  const divParent = doc.createElement('div');
+  let divCallbackParent: Node | null = divParent;
+  const divChild = divParent.createDiv({ cls: 'factory-div' }, element => {
+    divCallbackParent = element.parentNode;
+  });
+  assert.equal(divCallbackParent, null);
+  assert.equal(divParent.childNodes.length, 1);
+  assert.equal(divParent.firstElementChild, divChild);
+  assert.equal(divChild.tagName, 'DIV');
+  assert.equal(divChild.className, 'factory-div');
+  assert.equal(divChild.ownerDocument, doc);
+
+  const emptyText = doc.createElement('div').createDiv({ text: '' });
+  assert.equal(emptyText.textContent, '');
+  const fragment = doc.createDocumentFragment();
+  fragment.appendChild(doc.createTextNode('Fragment text'));
+  const fragmentChild = doc.createElement('div').createDiv({ text: fragment });
+  assert.equal(fragmentChild.textContent, 'Fragment text');
+  assert.equal(fragmentChild.childNodes.length, 1);
 
   const { createDefaultConfig } = await import('../src/config/defaults');
   const { setLanguage, t } = await import('../src/i18n');

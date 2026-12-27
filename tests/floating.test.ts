@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'node:fs';
+import { installDomFactories } from './obsidian-dom';
 
 async function main(): Promise<void> {
   const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -39,25 +40,7 @@ async function main(): Promise<void> {
   proto.empty = function (this: HTMLElement): void { this.replaceChildren(); };
   proto.setText = function (this: HTMLElement, text: string): void { this.textContent = text; };
   proto.appendText = function (this: HTMLElement, text: string): void { this.appendChild(this.ownerDocument.createTextNode(text)); };
-  proto.createEl = function (
-    this: HTMLElement,
-    tag: string,
-    options?: { cls?: string; text?: string },
-  ): HTMLElement {
-    const element = this.ownerDocument.createElement(tag);
-    if (options?.cls) element.className = options.cls;
-    if (options?.text) element.textContent = options.text;
-    this.appendChild(element);
-    return element;
-  };
-  proto.createDiv = function (
-    this: HTMLElement,
-    options?: { cls?: string; text?: string },
-  ): HTMLElement {
-    return (this as unknown as {
-      createEl(tag: string, opts?: { cls?: string; text?: string }): HTMLElement;
-    }).createEl('div', options);
-  };
+  installDomFactories(win);
 
   const { createDefaultConfig } = await import('../src/config/defaults');
   const { setLanguage } = await import('../src/i18n');
