@@ -1,0 +1,212 @@
+name: Release plugin
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a draft release for the selected tag
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'AleksTs842/obsidian-custom-ribbon-toolbar' &&
+      (
+        (github.ref == 'refs/heads/main' && inputs.publish == false) ||
+        (startsWith(github.ref, 'refs/tags/') && inputs.publish == true)
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      js: ${{ steps.hashes.outputs.js }}
+      manifest: ${{ steps.hashes.outputs.manifest }}
+      css: ${{ steps.hashes.outputs.css }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Verify tag and commit
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./manifest.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match manifest.json version $VERSION"
+            exit 1
+          fi
+          HEAD_COMMIT="$(git rev-parse HEAD)"
+          TAG_COMMIT="$(git rev-parse "refs/tags/${GITHUB_REF_NAME}^{commit}")"
+          if [ "$HEAD_COMMIT" != "$TAG_COMMIT" ]; then
+            echo "::error::HEAD $HEAD_COMMIT does not match tag $GITHUB_REF_NAME commit $TAG_COMMIT"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::HEAD $HEAD_COMMIT is not an ancestor of origin/main"
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run check
+      - run: node build/check-min-api.mjs
+      - name: Verify committed release files
+        shell: bash
+        run: git diff --exit-code HEAD -- main.js manifest.json styles.css
+      - name: Record SHA-256 checksums
+        id: hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          JS_SHA="$(sha256sum dist/custom-ribbon-toolbar/main.js | cut -d ' ' -f 1)"
+          MANIFEST_SHA="$(sha256sum dist/custom-ribbon-toolbar/manifest.json | cut -d ' ' -f 1)"
+          CSS_SHA="$(sha256sum dist/custom-ribbon-toolbar/styles.css | cut -d ' ' -f 1)"
+          echo "main.js SHA-256: $JS_SHA"
+          echo "manifest.json SHA-256: $MANIFEST_SHA"
+          echo "styles.css SHA-256: $CSS_SHA"
+          {
+            echo "js=$JS_SHA"
+            echo "manifest=$MANIFEST_SHA"
+            echo "css=$CSS_SHA"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: |
+            dist/custom-ribbon-toolbar/main.js
+            dist/custom-ribbon-toolbar/manifest.json
+            dist/custom-ribbon-toolbar/styles.css
+          if-no-files-found: error
+
+  attest:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-files
+          path: verified
+      - name: Verify release files before attestation
+        shell: bash
+        env:
+          EXPECTED_JS: ${{ needs.build.outputs.js }}
+          EXPECTED_MANIFEST: ${{ needs.build.outputs.manifest }}
+          EXPECTED_CSS: ${{ needs.build.outputs.css }}
+        run: |
+          set -euo pipefail
+          EXPECTED_FILES=$'main.js\nmanifest.json\nstyles.css'
+          ACTUAL_FILES="$(find verified -mindepth 1 -printf '%P\n' | sort)"
+          if [ "$ACTUAL_FILES" != "$EXPECTED_FILES" ]; then
+            echo "::error::Unexpected release artifact contents."
+            printf '%s\n' "$ACTUAL_FILES"
+            exit 1
+          fi
+          if find verified -mindepth 1 -type d | grep -q .; then
+            echo "::error::Release artifact must not contain subdirectories."
+            exit 1
+          fi
+          check_sha() {
+            local file="$1"
+            local expected="$2"
+            local actual
+            actual="$(sha256sum "$file" | cut -d ' ' -f 1)"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::Checksum mismatch for $file: expected $expected, got $actual."
+              exit 1
+            fi
+          }
+          check_sha verified/main.js "$EXPECTED_JS"
+          check_sha verified/manifest.json "$EXPECTED_MANIFEST"
+          check_sha verified/styles.css "$EXPECTED_CSS"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          create-storage-record: false
+          subject-path: |
+            verified/main.js
+            verified/styles.css
+
+  publish:
+    needs: [build, attest]
+    if: inputs.publish && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-files
+          path: verified
+      - name: Verify release files before publishing
+        shell: bash
+        env:
+          EXPECTED_JS: ${{ needs.build.outputs.js }}
+          EXPECTED_MANIFEST: ${{ needs.build.outputs.manifest }}
+          EXPECTED_CSS: ${{ needs.build.outputs.css }}
+        run: |
+          set -euo pipefail
+          EXPECTED_FILES=$'main.js\nmanifest.json\nstyles.css'
+          ACTUAL_FILES="$(find verified -mindepth 1 -printf '%P\n' | sort)"
+          if [ "$ACTUAL_FILES" != "$EXPECTED_FILES" ]; then
+            echo "::error::Unexpected release artifact contents."
+            printf '%s\n' "$ACTUAL_FILES"
+            exit 1
+          fi
+          if find verified -mindepth 1 -type d | grep -q .; then
+            echo "::error::Release artifact must not contain subdirectories."
+            exit 1
+          fi
+          check_sha() {
+            local file="$1"
+            local expected="$2"
+            local actual
+            actual="$(sha256sum "$file" | cut -d ' ' -f 1)"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::Checksum mismatch for $file: expected $expected, got $actual."
+              exit 1
+            fi
+          }
+          check_sha verified/main.js "$EXPECTED_JS"
+          check_sha verified/manifest.json "$EXPECTED_MANIFEST"
+          check_sha verified/styles.css "$EXPECTED_CSS"
+          VERSION="$(node -p "require('./verified/manifest.json').version")"
+          if [ "$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::manifest.json version $VERSION does not match tag $GITHUB_REF_NAME."
+            exit 1
+          fi
+      - name: Verify tag points to build commit
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          TAG_SHA="$(gh api "repos/$GH_REPO/commits/$GITHUB_REF_NAME" --jq .sha)"
+          if [ "$TAG_SHA" != "$BUILD_SHA" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME points to $TAG_SHA, expected $BUILD_SHA."
+            exit 1
+          fi
+      - name: Create draft release
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "$GITHUB_REF_NAME" --generate-notes verified/main.js verified/manifest.json verified/styles.css
