@@ -1,7 +1,7 @@
 {
   "id": "custom-ribbon-toolbar",
   "name": "Custom Ribbon Toolbar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.13.0",
   "description": "Add a customizable ribbon toolbar for Markdown editing, with configurable tabs, groups, buttons, and a compact reading toolbar.",
   "author": "AleksTs842",

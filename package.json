@@ -1,6 +1,6 @@
 {
   "name": "custom-ribbon-toolbar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Add a customizable ribbon toolbar for Markdown editing, with configurable tabs, groups, buttons, and a compact reading toolbar.",
   "main": "main.js",
   "scripts": {

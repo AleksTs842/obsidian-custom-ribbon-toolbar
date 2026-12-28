@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+- Switched toolbar controls, popovers, table sort indicators, and export links to Obsidian’s DOM helpers. Added tests for moving notes between windows and cleaning up when a popout closes.
+- Removed `!important` from toolbar styles and scoped color swatch styles to the picker to prevent Obsidian’s default button background from hiding the colors.
+- Split the documentation into English and Russian guides. Both explain installation, updates, and access to vault paths, the clipboard, and local fonts.
+- Separated third-party notices from the project’s MIT license and added checks that the production build retains the full notices.
+- Added a GitHub Actions workflow to verify release files, attest `main.js` and `styles.css`, and prepare a draft with the three plugin files.
+
 ## 1.0.0 — Initial public release
 
 Custom Ribbon Toolbar requires Obsidian 1.13.0 or later on desktop. The interface is available in English and Russian.
