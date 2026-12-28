@@ -83,25 +83,21 @@
 
 .crt-viewbar button.crt-tab,
 .crt-preview button.crt-tab {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  border-left: 0 !important;
-  border-right: 0 !important;
-  box-shadow: none !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .crt-viewbar button.crt-tab:hover,
 .crt-preview button.crt-tab:hover {
   color: var(--text-normal);
-  background: transparent !important;
+  background: transparent;
 }
 
 .crt-viewbar button.crt-tab.is-active,
 .crt-preview button.crt-tab.is-active {
   color: var(--text-normal);
-  background: transparent !important;
+  background: transparent;
   font-weight: 600;
 }
 
@@ -393,11 +389,9 @@
 .crt-viewbar button.crt-btn,
 .crt-preview button.crt-btn,
 .crt-floating button.crt-btn {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .crt-viewbar button.crt-btn:disabled,
@@ -412,36 +406,34 @@
 .crt-viewbar button.crt-btn[aria-disabled="true"]:hover,
 .crt-preview button.crt-btn[aria-disabled="true"]:hover,
 .crt-floating button.crt-btn[aria-disabled="true"]:hover {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .crt-viewbar button.crt-btn:hover,
 .crt-preview button.crt-btn:hover,
 .crt-floating button.crt-btn:hover {
-  background: var(--crt-hover) !important;
+  background: var(--crt-hover);
 }
 
 .crt-viewbar button.crt-btn:active,
 .crt-preview button.crt-btn:active,
 .crt-floating button.crt-btn:active {
-  background: var(--crt-active) !important;
+  background: var(--crt-active);
 }
 
 .crt-viewbar button.crt-btn.is-active,
 .crt-preview button.crt-btn.is-active,
 .crt-floating button.crt-btn.is-active {
   color: var(--text-on-accent);
-  background: var(--crt-accent) !important;
+  background: var(--crt-accent);
 }
 
 .crt-viewbar button.crt-btn.is-active:hover,
 .crt-preview button.crt-btn.is-active:hover,
 .crt-floating button.crt-btn.is-active:hover {
-  background: var(--crt-accent) !important;
+  background: var(--crt-accent);
   filter: brightness(1.05);
 }
 
@@ -2685,19 +2677,19 @@ body.crt-hide-reading-properties .markdown-reading-view .metadata-container {
   gap: 4px;
 }
 
-.crt-color-swatch {
+.crt-color-popover button.crt-color-swatch {
   appearance: none;
   box-sizing: border-box;
   width: 100%;
-  min-width: 0 !important;
+  min-width: 0;
   min-height: 16px;
   aspect-ratio: 1;
   padding: 0;
   border: 1px solid var(--background-modifier-border);
   border-radius: 4px;
-  background-color: var(--crt-color-swatch) !important;
-  background-image: none !important;
-  box-shadow: none !important;
+  background-color: var(--crt-color-swatch);
+  background-image: none;
+  box-shadow: none;
   cursor: pointer;
   transition: transform 80ms ease, outline-color 80ms ease;
 }
