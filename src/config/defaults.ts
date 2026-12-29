@@ -42,6 +42,10 @@ function command(
 
 export const READABLE_LINE_LENGTH_COMMAND_ID = 'editor:toggle-readable-line-length';
 
+export function createInsertLinkButton(): ButtonConfig {
+  return builtin('insert.links.dialog', BUILTIN_IDS.insertLink, 'link-2');
+}
+
 export function createReadableLineLengthButton(id: string): ButtonConfig {
   return command(
     id,
@@ -620,6 +624,7 @@ export function createDefaultConfig(): PluginData {
     expandGroupLabels: true,
     lastTabId: 'home',
     utilitiesTabAdded: true,
+    insertLinkButtonAdded: true,
     lineMoveItemsAdded: true,
     readableLineLengthAdded: true,
     highlightMenuAdded: true,
@@ -699,6 +704,7 @@ export function createDefaultConfig(): PluginData {
       ]),
       tab('insert', [
         group('insert.links', [
+          createInsertLinkButton(),
           command('insert.links.link', 'editor:insert-link', 'link', 'button.link'),
           command('insert.links.note', 'editor:insert-wikilink', 'file-symlink', 'button.noteLink'),
         ]),

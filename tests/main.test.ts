@@ -86,8 +86,11 @@ async function main(): Promise<void> {
       open: () => {},
       openTabById: () => {},
     },
-    vault: { getFileByPath: (path: string) => view.file?.path === path ? view.file : null },
-    metadataCache: {},
+    vault: {
+      getFileByPath: (path: string) => view.file?.path === path ? view.file : null,
+      getMarkdownFiles: () => view.file ? [view.file] : [],
+    },
+    metadataCache: { getFileCache: () => null },
   };
 
   const plugin = new CustomRibbonToolbarPlugin(app as never, { id: 'custom-ribbon-toolbar', name: 'Custom Ribbon Toolbar' } as never);
@@ -115,12 +118,28 @@ async function main(): Promise<void> {
   assert.ok(commands.length >= 20);
   assert.equal(command('toggle-bold').name, 'Bold');
   assert.equal(command('toggle-bold').icon, 'bold');
+  assert.equal(command('insert-link').name, 'Insert link (dialog)');
+  assert.equal(command('insert-link').editorCheckCallback?.(true, view.editor, view), true);
+  command('insert-link').editorCheckCallback?.(false, view.editor, view);
+  const linkDialog = doc.querySelector('.crt-insert-link-modal');
+  assert.ok(linkDialog, 'the registered Obsidian command opens the link dialog');
+  linkDialog.querySelector<HTMLButtonElement>('.crt-modal-actions button')!.click();
+  assert.equal(doc.querySelector('.crt-insert-link-modal'), null);
   const { setLanguage, t } = await import('../src/i18n');
+  view.containerEl.querySelector<HTMLButtonElement>('.crt-tab[data-tab-id="insert"]')?.click();
+  const linkDialogButton = view.containerEl.querySelector('[data-button-id="insert.links.dialog"]');
+  assert.ok(linkDialogButton);
+  assert.equal(
+    linkDialogButton.getAttribute('aria-label'),
+    `${t('insertLink.command')}\n${t('insertLink.description')}`,
+  );
+  view.containerEl.querySelector<HTMLButtonElement>('.crt-tab[data-tab-id="home"]')?.click();
   const commandCount = commands.length;
   const boldCallback = command('toggle-bold').editorCheckCallback;
   for (const language of ['ru', 'en', 'ru', 'en'] as const) {
     setLanguage(language);
     assert.equal(command('toggle-bold').name, t('button.bold'));
+    assert.equal(command('insert-link').name, t('insertLink.command'));
     assert.equal(command('open-toolbar-search').name, t('command.openToolbarSearch'));
     assert.equal(commands.length, commandCount, 'language changes do not register duplicate commands');
     assert.equal(command('toggle-bold').editorCheckCallback, boldCallback);
@@ -140,6 +159,7 @@ async function main(): Promise<void> {
   assert.equal(command('open-toolbar-search').icon, 'search');
   assert.equal(command('open-toolbar-search').checkCallback?.(true), true);
   view.setMode('preview');
+  assert.equal(command('insert-link').editorCheckCallback?.(true, view.editor, view), false);
   assert.equal(command('open-toolbar-search').checkCallback?.(true), false);
   view.setMode('source');
   assert.equal(command('run-chain').name, 'Run chain…');

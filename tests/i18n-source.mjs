@@ -61,7 +61,7 @@ for (const file of sources) {
       }
     }
     // Validate declared metadata even when it is passed indirectly to t().
-    if (ts.isPropertyAssignment(node) && node.name && /^(?:labelKey|hintKey|descKey|descriptionKey|titleKey|commandNameKey|successNoticeKey|emptyScopeNoticeKey|placeholderKey|messageKey)$/.test(node.name.getText(source))
+    if (ts.isPropertyAssignment(node) && node.name && /^(?:labelKey|buttonLabelKey|hintKey|descKey|descriptionKey|titleKey|commandNameKey|successNoticeKey|emptyScopeNoticeKey|placeholderKey|messageKey)$/.test(node.name.getText(source))
       && ts.isStringLiteral(node.initializer)) {
       assert.ok(en.has(node.initializer.text), `${location(node)}: unknown metadata key ${node.initializer.text}`);
     }

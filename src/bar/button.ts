@@ -4,6 +4,8 @@ import { t } from '../i18n';
 import { BUILTIN_IDS } from '../actions/builtin-ids';
 import {
   getBuiltin,
+  getBuiltinForCommand,
+  builtinButtonLabel,
   builtinCommandFullId,
   builtinDescription,
   builtinLabel,
@@ -42,13 +44,13 @@ export function buttonShowsLabel(size: ButtonSize): boolean {
   return size === 'largeLabel';
 }
 
-export function resolveButtonLabel(plugin: PluginHost, config: ButtonConfig): string {
-  if (config.label) return config.label;
-  if (config.labelKey) return t(config.labelKey);
-  if (config.kind === 'builtin') {
-    const action = getBuiltin(config.builtinId);
-    if (action) return builtinLabel(action);
-  }
+function resolveButtonAction(plugin: PluginHost, config: ButtonConfig) {
+  if (config.kind === 'builtin') return getBuiltin(config.builtinId);
+  if (config.kind === 'command') return getBuiltinForCommand(plugin, config.commandId);
+  return undefined;
+}
+
+function resolveCommandLabel(plugin: PluginHost, config: ButtonConfig): string {
   if (config.kind === 'command' && config.commandId) {
     const command = getCommand(plugin.app, config.commandId);
     if (command) return command.name;
@@ -59,6 +61,24 @@ export function resolveButtonLabel(plugin: PluginHost, config: ButtonConfig): st
   return t('settings.unnamedCommand');
 }
 
+/** Short caption for a toolbar button. */
+export function resolveButtonLabel(plugin: PluginHost, config: ButtonConfig): string {
+  if (config.label) return config.label;
+  if (config.labelKey) return t(config.labelKey);
+  const action = resolveButtonAction(plugin, config);
+  if (action) return builtinButtonLabel(action);
+  return resolveCommandLabel(plugin, config);
+}
+
+/** Full action name for command palettes and tooltips. */
+export function resolveActionLabel(plugin: PluginHost, config: ButtonConfig): string {
+  if (config.label) return config.label;
+  if (config.labelKey) return t(config.labelKey);
+  const action = resolveButtonAction(plugin, config);
+  if (action) return builtinLabel(action);
+  return resolveCommandLabel(plugin, config);
+}
+
 export function resolveDefaultButtonDescription(plugin: PluginHost, config: ButtonConfig): string {
   if (config.hintKey) return t(config.hintKey);
   if (config.kind === 'builtin') {
@@ -66,6 +86,8 @@ export function resolveDefaultButtonDescription(plugin: PluginHost, config: Butt
     if (action) return builtinDescription(action);
   }
   if (config.kind === 'command' && config.commandId) {
+    const action = getBuiltinForCommand(plugin, config.commandId);
+    if (action) return builtinDescription(action);
     const command = getCommand(plugin.app, config.commandId);
     if (command) return command.id;
     return config.commandId;
@@ -94,7 +116,7 @@ export function resolveButtonHotkey(plugin: PluginHost, config: ButtonConfig): s
 
 export function resolveButtonTooltip(plugin: PluginHost, config: ButtonConfig): string {
   return [
-    resolveButtonLabel(plugin, config),
+    resolveActionLabel(plugin, config),
     resolveButtonDescription(plugin, config),
     resolveButtonHotkey(plugin, config),
   ].filter(Boolean).join('\n');

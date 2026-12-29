@@ -21,6 +21,7 @@ const entries = [
   'font-picker.test',
   'case.test',
   'insert.test',
+  'insert-link.test',
   'code-block-remove.test',
   'callouts.test',
   'lines.test',

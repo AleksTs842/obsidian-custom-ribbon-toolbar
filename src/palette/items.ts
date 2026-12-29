@@ -18,6 +18,7 @@ import {
   translationsFor,
 } from '../i18n';
 import {
+  resolveActionLabel,
   resolveButtonDescription,
   resolveButtonHotkey,
   resolveButtonIcon,
@@ -199,7 +200,7 @@ function makeButtonItem(
   const action = config.kind === 'builtin' ? getBuiltin(config.builtinId) : undefined;
   if (config.kind === 'builtin' && !action) return null;
 
-  const label = resolveButtonLabel(plugin, config);
+  const label = resolveActionLabel(plugin, config);
   const icon = resolveButtonIcon(plugin, config);
   const description = resolveButtonDescription(plugin, config);
   const hotkey = resolveButtonHotkey(plugin, config);

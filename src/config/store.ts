@@ -36,6 +36,7 @@ import {
 } from './defaults';
 import {
   migrateInitialDefaults,
+  migrateInsertLinkLabels,
   migrateReadingAndFontDefaults,
   migrateRibbonStructure,
 } from './migrations';
@@ -821,7 +822,7 @@ export function normalizeData(raw: unknown): NormalizeResult {
 
   migrateRibbonStructure(tabs, changed);
 
-  const { lineMoveItemsAdded, utilitiesTabAdded } = migrateInitialDefaults(
+  const { lineMoveItemsAdded, utilitiesTabAdded, insertLinkButtonAdded } = migrateInitialDefaults(
     tabs,
     raw,
     changed,
@@ -842,6 +843,11 @@ export function normalizeData(raw: unknown): NormalizeResult {
   } = migrateReadingAndFontDefaults(tabs, reading, raw, changed, cleanId);
 
   const floating = normalizeFloating(raw.floating, repaired);
+  migrateInsertLinkLabels([
+    ...tabs.flatMap(tab => tab.groups.flatMap(group => group.buttons)),
+    ...reading.buttons,
+    ...floating.buttons,
+  ], changed);
   if (raw.floating === undefined) changed.value = true;
   const colors = normalizeColors(raw.colors, repaired);
   const fonts = normalizeFonts(raw.fonts, repaired);
@@ -886,6 +892,7 @@ export function normalizeData(raw: unknown): NormalizeResult {
       lastTabId,
       tabs,
       utilitiesTabAdded,
+      insertLinkButtonAdded,
       lineMoveItemsAdded,
       readableLineLengthAdded,
       highlightMenuAdded,

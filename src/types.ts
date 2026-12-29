@@ -78,6 +78,8 @@ export interface PluginData {
   tabs: TabConfig[];
   /** One-time marker: the Utilities tab was added to an older layout. */
   utilitiesTabAdded?: boolean;
+  /** One-time marker: the link dialog button was added to the existing Links group. */
+  insertLinkButtonAdded?: boolean;
   /** One-time marker: the line move commands were added to existing Lines menus. */
   lineMoveItemsAdded?: boolean;
   /** One-time marker: the readable line length toggle was added to the View tab and reading bar. */

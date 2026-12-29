@@ -86,8 +86,8 @@ for (const tab of data.tabs) {
     }
   }
 }
-assert.equal(actionKeys.length, 125);
-assert.equal(new Set(actionKeys).size, 125);
+assert.equal(actionKeys.length, 126);
+assert.equal(new Set(actionKeys).size, 126);
 for (const key of [
   'builtin:background-color',
   'builtin:cleanup-emphasis',
@@ -432,7 +432,7 @@ const insertLinksButtons = valid.data.tabs.find(tab => tab.id === 'insert')
   ?.groups.find(group => group.id === 'insert.links')?.buttons;
 assert.deepEqual(
   insertLinksButtons?.map(button => button.id),
-  ['insert.links.link', 'insert.links.note'],
+  ['insert.links.dialog', 'insert.links.link', 'insert.links.note'],
 );
 const insertCodeButtons = valid.data.tabs.find(tab => tab.id === 'insert')
   ?.groups.find(group => group.id === 'insert.codeEquations')?.buttons;
@@ -1504,7 +1504,7 @@ const transferData = createDefaultConfig();
 assert.deepEqual(summarizeSettings(transferData), {
   tabs: 5,
   groups: 20,
-  buttons: 85,
+  buttons: 86,
   readingButtons: 6,
   floatingButtons: 17,
 });
@@ -1519,7 +1519,7 @@ assert.equal(exportFileName(new Date(2026, 11, 8)), 'custom-ribbon-toolbar-2026-
 const imported = parseSettingsFile(exportedJson);
 assert.equal(imported.ok, true);
 if (imported.ok) {
-  assert.deepEqual(imported.summary, { tabs: 5, groups: 20, buttons: 85, readingButtons: 6, floatingButtons: 17 });
+  assert.deepEqual(imported.summary, { tabs: 5, groups: 20, buttons: 86, readingButtons: 6, floatingButtons: 17 });
   assert.equal(imported.data.reading.buttons.length, 6);
   assert.equal(imported.data.floating.buttons.length, 17);
   assert.equal(imported.repaired, false);

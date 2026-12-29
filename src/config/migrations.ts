@@ -2,6 +2,7 @@ import type { ButtonConfig, ReadingBarConfig, TabConfig } from '../types';
 import { BUILTIN_IDS } from '../actions/builtin-ids';
 import {
   createFontHighlightButton,
+  createInsertLinkButton,
   createLineMoveMenuItems,
   createReadableLineLengthButton,
   createTableTab,
@@ -36,6 +37,18 @@ const BUTTON_ICON_MIGRATIONS: Readonly<Record<string, Readonly<Record<string, st
 };
 
 type MakeId = (value: unknown, prefix: string, used: Set<string>) => string;
+
+export function migrateInsertLinkLabels(buttons: ButtonConfig[], changed: { value: boolean }): void {
+  for (const button of buttons) {
+    for (const item of [button, ...(button.menuItems ?? [])]) {
+      if (item.kind === 'builtin' && item.builtinId === BUILTIN_IDS.insertLink
+        && (item.labelKey === 'insertLink.title' || item.labelKey === 'insertLink.button')) {
+        delete item.labelKey;
+        changed.value = true;
+      }
+    }
+  }
+}
 
 export function migrateRibbonStructure(tabs: TabConfig[], changed: { value: boolean }): void {
   // The old Insert → Tables menu is replaced by the required Table tab.
@@ -120,7 +133,7 @@ export function migrateInitialDefaults(
   raw: Record<string, unknown>,
   changed: { value: boolean },
   makeId: MakeId,
-): { lineMoveItemsAdded: boolean; utilitiesTabAdded: boolean } {
+): { lineMoveItemsAdded: boolean; utilitiesTabAdded: boolean; insertLinkButtonAdded: boolean } {
   // Add the line move commands to existing "Lines" menus once, before "Move list item up".
   let lineMoveItemsAdded = raw.lineMoveItemsAdded === true;
   if (!lineMoveItemsAdded) {
@@ -181,7 +194,26 @@ export function migrateInitialDefaults(
     changed.value = true;
   }
 
-  return { lineMoveItemsAdded, utilitiesTabAdded };
+  let insertLinkButtonAdded = raw.insertLinkButtonAdded === true;
+  if (!insertLinkButtonAdded) {
+    const group = tabs.flatMap(tab => tab.groups).find(group => group.id === 'insert.links');
+    const exists = tabs.some(tab => tab.groups.some(group => group.buttons.some(button =>
+      button.builtinId === BUILTIN_IDS.insertLink
+      || button.commandId === 'custom-ribbon-toolbar:insert-link'
+      || button.menuItems?.some(item => item.builtinId === BUILTIN_IDS.insertLink
+        || item.commandId === 'custom-ribbon-toolbar:insert-link'),
+    )));
+    if (group && !exists) {
+      const button = createInsertLinkButton();
+      const used = new Set(tabs.flatMap(tab => tab.groups.flatMap(group => group.buttons.map(button => button.id))));
+      button.id = makeId(button.id, 'button', used);
+      group.buttons.unshift(button);
+    }
+    insertLinkButtonAdded = true;
+    changed.value = true;
+  }
+
+  return { lineMoveItemsAdded, utilitiesTabAdded, insertLinkButtonAdded };
 }
 
 export function migrateReadingAndFontDefaults(

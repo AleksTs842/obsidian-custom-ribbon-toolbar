@@ -1248,6 +1248,84 @@ body.crt-hide-reading-properties .markdown-reading-view .metadata-container {
 
 /* ---- Pickers and modals ---- */
 
+.crt-insert-link-modal {
+  width: min(600px, 92vw);
+}
+
+.crt-insert-link-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.crt-insert-link-field input,
+.crt-insert-link-field select {
+  width: 100%;
+}
+
+.crt-insert-link-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.crt-insert-link-modes button[aria-pressed="true"] {
+  border-color: var(--interactive-accent);
+  color: var(--text-accent);
+}
+
+.crt-insert-link-panel[hidden] {
+  display: none;
+}
+
+.crt-insert-link-list {
+  max-height: min(30vh, 260px);
+  overflow-y: auto;
+  margin-bottom: 12px;
+  padding: 4px;
+  border: 1px solid var(--border-color, var(--background-modifier-border));
+  border-radius: var(--radius-s, 6px);
+  background: var(--background-secondary);
+}
+
+.crt-insert-link-item {
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s, 4px);
+  cursor: pointer;
+}
+
+.crt-insert-link-item:hover,
+.crt-insert-link-item.is-selected {
+  background: var(--background-modifier-hover);
+}
+
+.crt-insert-link-item.is-selected {
+  border-color: var(--interactive-accent);
+}
+
+.crt-insert-link-name,
+.crt-insert-link-folder {
+  overflow-wrap: anywhere;
+}
+
+.crt-insert-link-folder,
+.crt-insert-link-current {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.crt-insert-link-current {
+  margin-inline-start: 8px;
+}
+
+.crt-insert-link-list:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
 .crt-picker-modal {
   width: min(640px, 92vw);
 }

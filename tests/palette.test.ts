@@ -58,7 +58,7 @@ async function main(): Promise<void> {
   const { createDefaultConfig } = await import('../src/config/defaults');
   const { evaluateAvailability } = await import('../src/actions/availability');
   const { BUILTIN_IDS } = await import('../src/actions/builtin-ids');
-  const { defaultTabName, translationsFor } = await import('../src/i18n');
+  const { defaultTabName, t, translationsFor } = await import('../src/i18n');
 
   const Notice = obsidian.Notice;
   const view = new obsidian.MarkdownView();
@@ -211,6 +211,11 @@ async function main(): Promise<void> {
     assert.ok(bold.searchText.includes('font'));
     assert.ok(bold.searchText.includes('ctrl+b'));
     assert.ok(bold.available, 'bold is available with a text target');
+
+    const linkDialog = items.find(item => item.id === 'builtin:insert-link');
+    assert.ok(linkDialog);
+    assert.equal(linkDialog.label, t('insertLink.command'));
+    assert.equal(linkDialog.description, t('insertLink.description'));
   }
 
   // Hidden button, group, and tab.

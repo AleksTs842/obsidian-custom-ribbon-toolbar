@@ -42,11 +42,12 @@
 | Контекст | Источник |
 | --- | --- |
 | Стандартные вкладки и группы | `TAB_KEYS`, `GROUP_KEYS` в `index.ts`; пользовательские `name` имеют приоритет |
-| Название кнопки | `bar/button.ts`: пользовательский `label` → `labelKey` → название встроенного действия или команды |
-| Описание кнопки | Пользовательский `hint` → `hintKey` → `BuiltinAction.descKey`; для команды без описания сейчас используется ID |
+| Подпись кнопки на панели | `bar/button.ts`: пользовательский `label` → `labelKey` → `BuiltinAction.buttonLabelKey ?? labelKey` либо название команды; зарегистрированные команды этого плагина используют метаданные действия без префикса Obsidian |
+| Название в настройках, палитре и tooltip | `resolveActionLabel`: пользовательский `label` → `labelKey` → `BuiltinAction.labelKey` (полное название действия, даже если у кнопки короткая подпись) |
+| Описание кнопки | Пользовательский `hint` → `hintKey` → `BuiltinAction.descKey` (также для зарегистрированных команд этого плагина); для остальных команд без описания используется ID |
 | Скрытое описание | `hint: null` убирает описание, но название и горячая клавиша остаются в tooltip |
 | Стандартные подсказки | `DEFAULT_HINT_KEYS` и явные `hintKey` в `config/defaults.ts`; при создании конфигурации копируются в кнопки |
-| Выбор встроенного действия | `BuiltinAction.labelKey` и `descKey` из `actions/builtin.ts` |
+| Выбор встроенного действия | Полное название `BuiltinAction.labelKey` и описание `descKey` из `actions/builtin.ts`; `buttonLabelKey` задаёт только короткую подпись кнопки |
 | Название пункта меню | `bar/menu.ts`: пользовательский `label` → `labelKey` → название команды или встроенного действия |
 | Поиск по ленточной панели | `palette/items.ts`: описания кнопок через `resolveButtonDescription`; описания встроенных пунктов меню через `descKey` |
 | Палитра команд Obsidian | `commandNameKey ?? labelKey`; `main.ts` обновляет имена зарегистрированных команд через `onLanguageChange` и при обновлении панелей, сохраняя префикс Obsidian |
@@ -79,6 +80,7 @@
 | Операции со строками | `hint.lines` | Меню; описания сортировки, объединения, разделения и перемещения из `actions/builtin.ts`, обработчики в `actions/lines.ts` |
 | Таблица | `hint.table` | `desc.table`, `actions/table-grid.ts`, `actions/table.ts` |
 | Ссылка | `hint.link` | `editor:insert-link` |
+| Вставить ссылку (диалог) | `insertLink.description` | `BuiltinAction.descKey`, `custom-ribbon-toolbar:insert-link`; полное название — `insertLink.command`, подпись кнопки — `insertLink.button` (`buttonLabelKey`) |
 | Внутренняя ссылка | `hint.internalLink` | `editor:insert-wikilink` |
 | Оглавление | `hint.tableOfContents` | `desc.tableOfContents`, `actions/insert.ts` |
 | Дата и время | `hint.dateTime` | `desc.dateTime`, `actions/insert.ts` |

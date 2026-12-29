@@ -1,6 +1,6 @@
 import type { MenuItemConfig, PluginHost } from '../types';
 import { t } from '../i18n';
-import { builtinCommandFullId, builtinLabel, getBuiltin } from '../actions/builtin';
+import { builtinCommandFullId, builtinLabel, getBuiltin, getBuiltinForCommand } from '../actions/builtin';
 import { nativeTableCommand } from '../actions/table';
 import { getCommand } from '../utils/commands';
 import { commandHotkeyLabel } from '../utils/hotkeys';
@@ -10,6 +10,8 @@ export function resolveMenuItemLabel(plugin: PluginHost, item: MenuItemConfig): 
   if (item.label) return item.label;
   if (item.labelKey) return t(item.labelKey);
   if (item.kind === 'command' && item.commandId) {
+    const action = getBuiltinForCommand(plugin, item.commandId);
+    if (action) return builtinLabel(action);
     const command = getCommand(plugin.app, item.commandId);
     if (command) return command.name;
     const native = nativeTableCommand(item.commandId);

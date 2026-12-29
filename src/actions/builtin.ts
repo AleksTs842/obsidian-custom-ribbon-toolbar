@@ -61,6 +61,7 @@ import { toggleSidebarView } from '../utils/view-state';
 import type { ChainableCapability } from '../chains/types';
 import { registerChainable } from '../chains/registry';
 import { runChainPicker } from '../chains/run';
+import { openInsertLink } from './insert-link';
 
 export interface BuiltinContext {
   app: App;
@@ -83,6 +84,8 @@ export interface BuiltinAction {
   commandPalette?: boolean;
   /** Localized command name; defaults to labelKey. */
   commandNameKey?: I18nKey;
+  /** Optional shorter caption for toolbar buttons; labelKey remains the full action name. */
+  buttonLabelKey?: I18nKey;
   /** Command does work only when text is selected. */
   requiresSelection?: boolean;
   /** Command does work only on selected text or the word under the cursor. */
@@ -327,6 +330,15 @@ export function builtinCommandName(action: BuiltinAction): string {
   return t(action.commandNameKey ?? action.labelKey);
 }
 
+/** Resolve only this plugin's registered commands to their localized action metadata. */
+export function getBuiltinForCommand(
+  plugin: Pick<PluginHost, 'manifest'>,
+  commandId: string | undefined,
+): BuiltinAction | undefined {
+  if (!commandId || !plugin.manifest?.id) return undefined;
+  return BUILTINS.find(action => action.commandPalette && builtinCommandFullId(plugin, action) === commandId);
+}
+
 /** Precomputed editor state shared by all buttons in one toolbar update. */
 export interface BuiltinAvailabilityState {
   hasText: boolean;
@@ -402,6 +414,15 @@ const TYPOGRAPHY_BUILTINS: BuiltinAction[] = TYPOGRAPHY_ACTIONS.map(action => ({
 }));
 
 export const BUILTINS: BuiltinAction[] = [
+  {
+    id: BUILTIN_IDS.insertLink,
+    ...paletteCommand('insert-link'),
+    labelKey: 'insertLink.command',
+    buttonLabelKey: 'insertLink.button',
+    descKey: 'insertLink.description',
+    icon: 'link-2',
+    run: openInsertLink,
+  },
   {
     id: BUILTIN_IDS.undo,
     labelKey: 'button.undo',
@@ -1143,6 +1164,10 @@ export function getBuiltin(id: string | undefined): BuiltinAction | undefined {
 
 export function builtinLabel(action: BuiltinAction): string {
   return t(action.labelKey);
+}
+
+export function builtinButtonLabel(action: BuiltinAction): string {
+  return t(action.buttonLabelKey ?? action.labelKey);
 }
 
 export function builtinDescription(action: BuiltinAction): string {
