@@ -24,7 +24,7 @@ import { BUILTIN_IDS } from '../src/actions/builtin-ids';
 import { BUILTINS, builtinCommandName, canRunBuiltin } from '../src/actions/builtin';
 import { resolveMenuItemIcon, resolveMenuItemLabel } from '../src/bar/menu';
 import { defaultGroupName } from '../src/i18n';
-import type { ButtonConfig } from '../src/types';
+import type { ButtonConfig, PluginData } from '../src/types';
 import {
   EXPORT_FORMAT,
   EXPORT_FORMAT_VERSION,
@@ -41,6 +41,7 @@ const data = createDefaultConfig();
 
 assert.deepEqual(data.tabs.map(tab => tab.id), ['home', 'insert', 'utilities', 'view', 'table']);
 assert.equal(data.showHotkeys, true);
+assert.equal(data.showLinkContextMenu, true);
 assert.ok(data.tabs.every(tab => tab.groups.every(group => group.buttons.every(button => button.size === 'small'))));
 moveTabToIndex(data, 'home', 4);
 assert.deepEqual(data.tabs.map(tab => tab.id), ['insert', 'utilities', 'view', 'home', 'table']);
@@ -1360,6 +1361,43 @@ assert.equal(noHotkeyResult.data.showHotkeys, true);
 const hiddenHotkeys = createDefaultConfig();
 hiddenHotkeys.showHotkeys = false;
 assert.equal(normalizeData(hiddenHotkeys).data.showHotkeys, false);
+
+const noLinkContextSetting: Partial<PluginData> = createDefaultConfig();
+delete noLinkContextSetting.showLinkContextMenu;
+const noLinkContextResult = normalizeData(noLinkContextSetting);
+assert.equal(noLinkContextResult.repaired, false);
+assert.equal(noLinkContextResult.data.showLinkContextMenu, true);
+
+const hiddenLinkContext = createDefaultConfig();
+hiddenLinkContext.showLinkContextMenu = false;
+const hiddenLinkContextResult = normalizeData(hiddenLinkContext);
+assert.equal(hiddenLinkContextResult.data.showLinkContextMenu, false);
+assert.equal(hiddenLinkContextResult.repaired, false);
+assert.equal(normalizeData(hiddenLinkContextResult.data).data.showLinkContextMenu, false);
+assert.equal(normalizeData(hiddenLinkContextResult.data).repaired, false);
+
+for (const invalid of [null, 'false', 0]) {
+  const invalidLinkContext = normalizeData({
+    ...createDefaultConfig(),
+    showLinkContextMenu: invalid,
+  });
+  assert.equal(invalidLinkContext.data.showLinkContextMenu, true);
+  assert.equal(invalidLinkContext.repaired, true);
+}
+
+const linkMenuDisabled = createDefaultConfig();
+linkMenuDisabled.showLinkContextMenu = false;
+const linkMenuExport = serializeSettings(linkMenuDisabled, '1.0.1');
+const linkMenuImport = parseSettingsFile(linkMenuExport);
+assert.equal(linkMenuImport.ok, true);
+if (linkMenuImport.ok) {
+  assert.equal(linkMenuImport.data.showLinkContextMenu, false);
+  const mergedLinkMenu = mergePanelData(linkMenuImport.data, []);
+  assert.equal(mergedLinkMenu.showLinkContextMenu, false);
+  const renormalizedLinkMenu = normalizeData(mergedLinkMenu);
+  assert.equal(renormalizedLinkMenu.data.showLinkContextMenu, false);
+  assert.equal(renormalizedLinkMenu.repaired, false);
+}
 
 const copyData = createDefaultConfig();
 const copyHome = copyData.tabs.find(tab => tab.id === 'home')!;

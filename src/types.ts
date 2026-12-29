@@ -70,6 +70,8 @@ export interface PluginData {
   language: Language;
   showGroupLabels: boolean;
   showHotkeys: boolean;
+  /** Show single-link actions in the Markdown editor context menu. */
+  showLinkContextMenu: boolean;
   /** Wrap groups and buttons to new rows instead of horizontal scrolling. */
   wrapToolbar: boolean;
   /** Expand groups so their labels are shown in full instead of truncated. */

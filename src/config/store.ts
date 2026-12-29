@@ -866,6 +866,11 @@ export function normalizeData(raw: unknown): NormalizeResult {
   const showHotkeys = typeof raw.showHotkeys === 'boolean' ? raw.showHotkeys : true;
   if (raw.showHotkeys !== undefined && raw.showHotkeys !== showHotkeys) repaired.value = true;
 
+  const showLinkContextMenu = cleanBoolean(raw.showLinkContextMenu, true);
+  if (raw.showLinkContextMenu !== undefined && raw.showLinkContextMenu !== showLinkContextMenu) {
+    repaired.value = true;
+  }
+
   const wrapToolbar = cleanBoolean(raw.wrapToolbar, false);
   if (raw.wrapToolbar !== undefined && raw.wrapToolbar !== wrapToolbar) repaired.value = true;
 
@@ -887,6 +892,7 @@ export function normalizeData(raw: unknown): NormalizeResult {
       language,
       showGroupLabels,
       showHotkeys,
+      showLinkContextMenu,
       wrapToolbar,
       expandGroupLabels,
       lastTabId,

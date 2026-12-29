@@ -1,22 +1,20 @@
 import { findFencedCodeBlocks } from './code-blocks';
+import { isEscaped } from './link-parser';
 import { markdownLinkRanges } from './link-ranges';
 
-interface LinkRange {
+export interface LinkRange {
   from: number;
   to: number;
   /** Images and embeds occupy a range but are never replaced. */
   label: string | null;
+  kind: 'wiki' | 'markdown' | 'autolink';
+  labelFrom?: number;
+  labelTo?: number;
 }
 
 interface LinkContext {
   fullText: string;
   from: number;
-}
-
-function escaped(text: string, index: number): boolean {
-  let start = index;
-  while (start > 0 && text[start - 1] === '\\') start--;
-  return (index - start) % 2 === 1;
 }
 
 /** Match equal-length backtick runs, including code spans containing shorter runs. */
@@ -35,7 +33,7 @@ function maskCodeSpans(text: string): string {
   for (let i = 0; i < runs.length; i++) {
     const end = closing[i];
     const start = runs[i].index;
-    if (end === undefined || escaped(text, start)) continue;
+    if (end === undefined || isEscaped(text, start)) continue;
     masked += text.slice(cursor, start);
     cursor = runs[end].index + runs[end][0].length;
     masked += text.slice(start, cursor).replace(/[^\r\n]/g, ' ');
@@ -75,29 +73,62 @@ function lineLinks(line: string, masked: string, remove: boolean): LinkRange[] {
     // Deleting an outer link would also delete a linked image or code span.
     const protectedLabel = remove && (label !== masked.slice(link.labelFrom, link.labelTo)
       || /!\[\[|!\[.*?\]\(/.test(label));
-    return { from: link.from, to: link.to, label: link.image || protectedLabel ? null : label };
+    return {
+      from: link.from,
+      to: link.to,
+      label: link.image || protectedLabel ? null : label,
+      kind: 'markdown',
+      labelFrom: link.labelFrom,
+      labelTo: link.labelTo,
+    };
   });
   for (const match of masked.matchAll(/!?\[\[[^[\]\r\n]+\]\]|<https?:\/\/[^\s<>]+>/gi)) {
     const from = match.index;
     const to = from + match[0].length;
     const embed = match[0].startsWith('!');
     const protectedCode = remove && match[0] !== line.slice(from, to);
-    const label = embed || protectedCode || escaped(line, from) ? null
+    const label = embed || protectedCode || isEscaped(line, from) ? null
       : match[0].startsWith('<') ? line.slice(from + 1, to - 1)
         : wikiLabel(line.slice(from + 2, to - 2));
-    links.push({ from, to, label });
+    links.push({
+      from,
+      to,
+      label,
+      kind: match[0].startsWith('<') ? 'autolink' : 'wiki',
+    });
   }
   // A complete outer link or image owns its label, title and destination.
   return links.sort((a, b) => a.from - b.from || b.to - a.to);
 }
 
+/** Drop ranges nested inside earlier outer ranges, including protected ones. */
+function outerLinkRanges(ranges: readonly LinkRange[]): LinkRange[] {
+  const result: LinkRange[] = [];
+  let covered = 0;
+  for (const range of ranges) {
+    if (range.from < covered) continue;
+    result.push(range);
+    covered = range.to;
+  }
+  return result;
+}
+
+/** Find editable link ranges on a single line, skipping code, images, and embeds. */
+export function findEditableLinkRanges(fullText: string, lineNumber: number): LinkRange[] {
+  const lines = fullText.split('\n');
+  if (!Number.isInteger(lineNumber) || lineNumber < 0 || lineNumber >= lines.length) return [];
+  const line = lines[lineNumber];
+  if (!line.includes('[') && !line.includes('<')) return [];
+  const masked = maskCode(lines);
+  if (masked[lineNumber] === '') return [];
+  const links = outerLinkRanges(lineLinks(line, masked[lineNumber], true));
+  return links.filter(link => link.label !== null);
+}
+
 function cleanLine(line: string, masked: string, from: number, to: number, remove: boolean): string {
   let cursor = from;
-  let covered = 0;
   let result = '';
-  for (const link of lineLinks(line, masked, remove)) {
-    if (link.from < covered) continue;
-    covered = link.to;
+  for (const link of outerLinkRanges(lineLinks(line, masked, remove))) {
     if (link.label === null || link.from < from || link.to > to) continue;
     result += line.slice(cursor, link.from);
     cursor = link.to;

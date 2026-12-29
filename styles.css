@@ -1326,6 +1326,20 @@ body.crt-hide-reading-properties .markdown-reading-view .metadata-container {
   outline-offset: 2px;
 }
 
+.crt-insert-link-notice {
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 4px);
+  background: var(--background-secondary);
+  color: var(--text-warning, var(--text-muted));
+  font-size: var(--font-ui-small);
+}
+
+.crt-insert-link-notice[hidden] {
+  display: none;
+}
+
 .crt-picker-modal {
   width: min(640px, 92vw);
 }

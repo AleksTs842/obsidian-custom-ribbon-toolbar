@@ -152,6 +152,19 @@ export class CustomRibbonToolbarSettingTab extends PluginSettingTab {
         },
       },
       {
+        name: t('settings.showLinkContextMenu'),
+        desc: t('settings.showLinkContextMenuDesc'),
+        render: setting => {
+          setting.addToggle(toggle => {
+            toggle.setValue(this.host.settings.showLinkContextMenu);
+            toggle.onChange(async (value: boolean): Promise<void> => {
+              this.host.settings.showLinkContextMenu = value;
+              await this.host.saveSettings();
+            });
+          });
+        },
+      },
+      {
         name: t('settings.linkVault'),
         desc: t('settings.linkVaultDesc'),
         render: setting => {

@@ -18,6 +18,7 @@ Keep formatting and frequently used commands above your note. Arrange them into 
 - Formatting, font and color pickers, text cleanup, and typography commands.
 - A contextual Table tab and sortable tables in reading view.
 - Reusable chains of text transformations, with optional previews.
+- Context menu actions for editing, unlinking, and deleting a single link.
 - Settings and chain backups, plus English and Russian interfaces.
 
 ## Installation
@@ -78,7 +79,7 @@ Open **Settings → Custom Ribbon Toolbar**:
 | Page | What you can change |
 | --- | --- |
 | General | Interface language, settings import/export, and reset |
-| Advanced | Group labels, hotkey display, toolbar wrapping, table sorting, and link conversion preferences |
+| Advanced | Group labels, hotkey display, toolbar wrapping, context menu link actions, table sorting, and link conversion preferences |
 | Commands | Ribbon tabs, groups, buttons, and menus |
 | Reading view toolbar | Visibility, alignment, exclusions, and a separate button list |
 | Floating toolbar | Enable or disable the toolbar, set its placement, and edit buttons and row breaks with a preview |
@@ -162,6 +163,14 @@ The contextual **Table** tab provides row and column operations, alignment, sort
 - **Home → Paragraph → Lists and sections** renumbers lists and moves list items or heading sections with their contents.
 - In **Tools → Links**, **Unlink** keeps the display text. **Delete links** removes the text as well. Both work on complete wiki links, Markdown links, and angle-bracketed web addresses in the selection or current line. They skip images, embeds, inline code, and fenced code blocks.
 - **Convert Markdown links to wiki links** and **Convert wiki links to Markdown** handle internal links, headings, blocks, aliases, and attachments. Find them with **Tools → Links → Link conversion**, along with **Convert bare URLs**. In **Advanced**, use **Resolve links through the vault**, **Markdown link path format**, and **Link text for headings** to control the result. With vault resolution enabled, unresolved wiki links are left unchanged. Chains use text conversion without vault resolution.
+- **Editor context menu:** right-click a wiki link, internal or external Markdown link, or angle-bracketed HTTP/HTTPS autolink to access **Edit link (dialog)**, **Unlink**, and **Delete link**. The actions are available in Source Mode and Live Preview and always target only the link under the cursor. **Edit link (dialog)** opens the existing insert-link dialog with the original display text and destination prefilled; unchanged links are saved without rewriting their original syntax. **Unlink** keeps the display text, while **Delete link** removes the link together with its text. Images, wiki embeds, inline code, fenced code blocks, and links inside them are skipped, and no actions appear while text is selected or in Reading View. The toggle **Advanced → Link actions in context menu** is on by default and applies immediately without reloading Obsidian.
+
+Toolbar commands and the editor context menu work on different scopes:
+
+| Where you invoke it | Scope |
+| --- | --- |
+| Command palette and ribbon toolbar | Selection or current line |
+| Editor context menu | One specific link |
 
 **Utilities → Lines** shows ascending and descending sort, duplicate-line removal, and two menus for the selection or current block:
 

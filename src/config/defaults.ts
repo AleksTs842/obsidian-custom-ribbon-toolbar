@@ -631,6 +631,7 @@ export function createDefaultConfig(): PluginData {
     language: 'auto',
     showGroupLabels: true,
     showHotkeys: true,
+    showLinkContextMenu: true,
     wrapToolbar: false,
     expandGroupLabels: true,
     lastTabId: 'home',

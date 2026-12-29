@@ -42,6 +42,8 @@ const entries = [
   'transliterate.test',
   'link-convert.test',
   'link-cleanup.test',
+  'link-at-cursor.test',
+  'link-context-menu.test',
   'chain-registry.test',
   'typography.test',
   'chains-examples.test',

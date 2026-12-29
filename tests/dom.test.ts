@@ -195,12 +195,13 @@ async function main(): Promise<void> {
 
   const settings = createDefaultConfig();
   const unloadController = new AbortController();
+  let pluginSaveCalls = 0;
   const plugin = {
     app,
     manifest: { id: 'custom-ribbon-toolbar', name: 'Custom Ribbon Toolbar', version: '0.1.0' },
     settings,
     unloadSignal: unloadController.signal,
-    saveSettings: async () => true,
+    saveSettings: async () => { pluginSaveCalls += 1; return true; },
     refreshBars: () => {},
     refreshActiveStates: () => {},
   } as never;
@@ -1254,7 +1255,59 @@ async function main(): Promise<void> {
   const generalPage = navigation.items[0] as { page?: () => unknown };
   assert.equal(typeof generalPage.page, 'function');
   const advancedPage = navigation.items[1] as { items?: unknown[] };
-  assert.equal(advancedPage.items?.length, 8);
+  assert.equal(advancedPage.items?.length, 9);
+  const linkContextItem = advancedPage.items?.[5] as {
+    name?: string;
+    desc?: string;
+    render?: (setting: unknown) => void;
+  };
+  assert.equal(linkContextItem?.name, t('settings.showLinkContextMenu'));
+  assert.equal(linkContextItem?.desc, t('settings.showLinkContextMenuDesc'));
+  assert.equal(
+    (advancedPage.items?.[6] as { name?: string })?.name,
+    t('settings.linkVault'),
+  );
+  let toggleValue: boolean | null = null;
+  let toggleChange: ((value: boolean) => void | Promise<void>) | null = null;
+  const toggleStub = {
+    setValue(value: boolean): typeof toggleStub {
+      toggleValue = value;
+      return toggleStub;
+    },
+    onChange(callback: (value: boolean) => void | Promise<void>): typeof toggleStub {
+      toggleChange = callback;
+      return toggleStub;
+    },
+  };
+  const settingStub = {
+    addToggle(callback: (toggle: typeof toggleStub) => void): typeof settingStub {
+      callback(toggleStub);
+      return settingStub;
+    },
+  };
+  assert.equal(typeof linkContextItem?.render, 'function');
+  linkContextItem?.render?.(settingStub);
+  assert.equal(toggleValue, settings.showLinkContextMenu);
+  assert.ok(toggleChange);
+  const savesBeforeLinkContext = pluginSaveCalls;
+  await toggleChange?.(false);
+  assert.equal(settings.showLinkContextMenu, false);
+  assert.equal(pluginSaveCalls, savesBeforeLinkContext + 1);
+  await toggleChange?.(true);
+  assert.equal(settings.showLinkContextMenu, true);
+  assert.equal(pluginSaveCalls, savesBeforeLinkContext + 2);
+  const deferredSave: { resolve?: (value: boolean) => void } = {};
+  const hostWithSave = plugin as unknown as { saveSettings: () => Promise<boolean> };
+  const originalSaveSettings = hostWithSave.saveSettings;
+  hostWithSave.saveSettings = () => new Promise<boolean>(resolve => {
+    deferredSave.resolve = resolve;
+  });
+  const pendingToggleChange = toggleChange?.(false);
+  assert.equal(settings.showLinkContextMenu, false);
+  deferredSave.resolve?.(true);
+  await pendingToggleChange;
+  hostWithSave.saveSettings = originalSaveSettings;
+  settings.showLinkContextMenu = true;
   const commandsPageDef = navigation.items[2] as { page?: () => unknown };
   assert.equal(typeof commandsPageDef.page, 'function');
   const readingPageDef = navigation.items[3] as { page?: () => unknown };

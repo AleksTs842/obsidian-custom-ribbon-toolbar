@@ -48,12 +48,12 @@ async function main(): Promise<void> {
     if (mode) view.setMode(mode);
   };
 
-  const handlers = new Map<string, Array<() => void>>();
+  const handlers = new Map<string, Array<(...args: unknown[]) => void>>();
   const workspace = {
     containerEl: doc.body,
     getLeavesOfType: (type: string) => type === 'markdown' ? [{ view }] : [],
     getActiveViewOfType: () => view,
-    on: (event: string, callback: () => void) => {
+    on: (event: string, callback: (...args: unknown[]) => void) => {
       const list = handlers.get(event) ?? [];
       list.push(callback);
       handlers.set(event, list);
@@ -148,6 +148,57 @@ async function main(): Promise<void> {
     assert.equal(commands.length, commandCount, 'language changes do not register duplicate commands');
     assert.equal(command('toggle-bold').editorCheckCallback, boldCallback);
   }
+  // editor-menu subscription follows the setting without re-registering handlers.
+  {
+    assert.ok(handlers.has('editor-menu'), 'editor-menu handler is registered');
+    assert.equal(handlers.get('editor-menu')?.length, 1);
+    const menuEditor = view.editor as unknown as {
+      text: string;
+      setCursor(pos: { line: number; ch: number }): void;
+    };
+    menuEditor.text = 'До [[Note]] после';
+    menuEditor.setCursor({ line: 0, ch: 6 });
+    const menuWithLink = (editorArg: unknown, infoArg: unknown) => {
+      const menu = new obsidian.Menu();
+      handlers.get('editor-menu')?.forEach(callback => callback(menu, editorArg, infoArg));
+      return menu;
+    };
+    view.setMode('source', false);
+    const liveMenu = menuWithLink(view.editor, view);
+    assert.equal(liveMenu.items.length, 3);
+    assert.equal(liveMenu.separators, 1);
+    view.setMode('source', true);
+    const sourceMenu = menuWithLink(view.editor, view);
+    assert.equal(sourceMenu.items.length, 3);
+    view.setMode('preview');
+    const readingMenu = menuWithLink(view.editor, view);
+    assert.equal(readingMenu.items.length, 0);
+    assert.equal(readingMenu.separators, 0);
+    view.setMode('source', false);
+
+    plugin.settings.showLinkContextMenu = false;
+    assert.equal(menuWithLink(view.editor, view).items.length, 0);
+    plugin.settings.showLinkContextMenu = true;
+    assert.equal(menuWithLink(view.editor, view).items.length, 3);
+    assert.equal(handlers.get('editor-menu')?.length, 1);
+
+    const otherView = new obsidian.MarkdownView(app as never);
+    otherView.file = view.file;
+    otherView.setMode('source', false);
+    const otherEditor = otherView.editor as unknown as {
+      text: string;
+      setCursor(pos: { line: number; ch: number }): void;
+    };
+    otherEditor.text = 'Другой [[Other]] текст';
+    otherEditor.setCursor({ line: 0, ch: 11 });
+    const editorMismatch = menuWithLink(otherView.editor, view);
+    assert.equal(editorMismatch.items.length, 0);
+    const infoMismatch = menuWithLink(view.editor, otherView);
+    assert.equal(infoMismatch.items.length, 0);
+    assert.equal(menuEditor.text, 'До [[Note]] после');
+    assert.equal(otherEditor.text, 'Другой [[Other]] текст');
+  }
+
   assert.ok(command('clear-formatting'));
   assert.equal(command('remove-code-block').name, 'Convert code block to text');
   assert.equal(command('remove-code-block').icon, 'remove-formatting');

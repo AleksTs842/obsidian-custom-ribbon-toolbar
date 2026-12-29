@@ -22,6 +22,7 @@ import { closeTableGridPicker } from './actions/table-grid';
 import { applyReadingTableSort, handleReadingTableSortEvent, resetReadingTableSort } from './bar/table-sort';
 import { registerCustomIcons, resolveIconName } from './utils/dom';
 import { closePluginModals, closePluginModalsInDocument, startModalLifecycle } from './modals/lifecycle';
+import { addLinkContextMenuItems } from './actions/link-context-menu';
 import { closeAnchoredPopover } from './utils/anchored-popover';
 import { closeActiveMenu } from './utils/menu';
 import { invalidateCommandCache } from './utils/commands';
@@ -312,6 +313,24 @@ export default class CustomRibbonToolbarPlugin extends Plugin implements PluginH
     this.registerEvent(this.app.workspace.on('layout-change', sync));
     this.registerEvent(this.app.workspace.on('active-leaf-change', sync));
     this.registerEvent(this.app.workspace.on('file-open', sync));
+    this.registerEvent(this.app.workspace.on('editor-menu', (menu, editor, info) => {
+      if (this.unloaded) return;
+      if (this.unloadSignal.aborted) return;
+      if (!this.settings.showLinkContextMenu) return;
+      let view: MarkdownView | null = null;
+      if (info instanceof MarkdownView) {
+        view = info;
+      } else {
+        const active = this.activeMarkdownView();
+        if (active && active.file !== null && active.file === info.file) {
+          view = active;
+        }
+      }
+      if (!view) return;
+      if (view.editor !== editor) return;
+      if (view.getMode() !== 'source') return;
+      addLinkContextMenuItems(this, menu, editor, view);
+    }));
     this.registerEvent(this.app.workspace.on('window-open', (_workspace, win) => {
       this.trackReadingDocument(win.document);
       if (!this.unloaded) this.barManager.scheduleSync();
