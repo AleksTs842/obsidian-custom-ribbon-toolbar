@@ -441,7 +441,7 @@ export function normalizePath(path: string): string {
 
 const ICONS = [
   'bold', 'italic', 'underline', 'strikethrough', 'superscript', 'subscript',
-  'highlighter', 'eraser', 'search', 'replace', 'table', 'sigma', 'link',
+  'highlighter', 'eraser', 'search', 'replace', 'table', 'sigma', 'link', 'unlink',
   'file-symlink', 'code', 'square-code', 'info', 'message-square', 'minus',
   'pencil', 'book-open', 'list-tree', 'clipboard-list', 'chevrons-down-up',
   'chevrons-up-down', 'settings', 'undo-2', 'redo-2', 'scissors', 'copy',

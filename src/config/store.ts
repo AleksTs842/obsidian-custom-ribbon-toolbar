@@ -822,7 +822,7 @@ export function normalizeData(raw: unknown): NormalizeResult {
 
   migrateRibbonStructure(tabs, changed);
 
-  const { lineMoveItemsAdded, utilitiesTabAdded, insertLinkButtonAdded } = migrateInitialDefaults(
+  const initialDefaults = migrateInitialDefaults(
     tabs,
     raw,
     changed,
@@ -891,9 +891,7 @@ export function normalizeData(raw: unknown): NormalizeResult {
       expandGroupLabels,
       lastTabId,
       tabs,
-      utilitiesTabAdded,
-      insertLinkButtonAdded,
-      lineMoveItemsAdded,
+      ...initialDefaults,
       readableLineLengthAdded,
       highlightMenuAdded,
       typographyQuotesButtonAdded,

@@ -119,6 +119,8 @@ async function main(): Promise<void> {
   assert.equal(command('toggle-bold').name, 'Bold');
   assert.equal(command('toggle-bold').icon, 'bold');
   assert.equal(command('insert-link').name, 'Insert link (dialog)');
+  assert.equal(command('unlink').icon, 'unlink');
+  assert.equal(command('delete-links').icon, 'trash-2');
   assert.equal(command('insert-link').editorCheckCallback?.(true, view.editor, view), true);
   command('insert-link').editorCheckCallback?.(false, view.editor, view);
   const linkDialog = doc.querySelector('.crt-insert-link-modal');
@@ -140,6 +142,8 @@ async function main(): Promise<void> {
     setLanguage(language);
     assert.equal(command('toggle-bold').name, t('button.bold'));
     assert.equal(command('insert-link').name, t('insertLink.command'));
+    assert.equal(command('unlink').name, language === 'ru' ? 'Снять ссылки' : 'Unlink');
+    assert.equal(command('delete-links').name, language === 'ru' ? 'Удалить ссылки' : 'Delete links');
     assert.equal(command('open-toolbar-search').name, t('command.openToolbarSearch'));
     assert.equal(commands.length, commandCount, 'language changes do not register duplicate commands');
     assert.equal(command('toggle-bold').editorCheckCallback, boldCallback);
@@ -159,6 +163,8 @@ async function main(): Promise<void> {
   assert.equal(command('open-toolbar-search').icon, 'search');
   assert.equal(command('open-toolbar-search').checkCallback?.(true), true);
   view.setMode('preview');
+  assert.equal(command('unlink').editorCheckCallback?.(true, view.editor, view), false);
+  assert.equal(command('delete-links').editorCheckCallback?.(true, view.editor, view), false);
   assert.equal(command('insert-link').editorCheckCallback?.(true, view.editor, view), false);
   assert.equal(command('open-toolbar-search').checkCallback?.(true), false);
   view.setMode('source');
@@ -182,6 +188,21 @@ async function main(): Promise<void> {
     setSelection(from: { line: number; ch: number }, to: { line: number; ch: number }): void;
     setCursor(pos: { line: number; ch: number }): void;
   };
+
+  editor.text = '[[Note|Alias]]\nA [link](url) here';
+  editor.setCursor({ line: 0, ch: 2 });
+  assert.equal(command('unlink').editorCheckCallback?.(false, editor, view), true);
+  assert.equal(editor.text, 'Alias\nA [link](url) here');
+  editor.setCursor({ line: 1, ch: 0 });
+  view.containerEl.querySelector<HTMLButtonElement>('.crt-tab[data-tab-id="utilities"]')!.click();
+  for (const id of ['unlink', 'delete-links']) {
+    const button = view.containerEl.querySelector<HTMLButtonElement>(`[data-builtin-id="${id}"]`)!;
+    assert.equal(button.getAttribute('aria-label')?.split('\n')[0], command(id).name);
+    assert.equal(button.querySelector<HTMLElement>('.crt-btn-icon')!.dataset.icon, command(id).icon);
+    if (id === 'delete-links') button.click();
+  }
+  assert.equal(editor.text, 'Alias\nA here');
+  view.containerEl.querySelector<HTMLButtonElement>('.crt-tab[data-tab-id="home"]')!.click();
 
   editor.text = 'hello world';
   editor.setSelection({ line: 0, ch: 0 }, { line: 0, ch: 5 });

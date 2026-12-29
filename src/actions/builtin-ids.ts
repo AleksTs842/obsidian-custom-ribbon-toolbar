@@ -36,6 +36,8 @@ export const BUILTIN_IDS = {
   heading6: 'heading-6',
   insertEquation: 'insert-equation',
   insertLink: 'insert-link',
+  unlink: 'unlink',
+  deleteLinks: 'delete-links',
   insertCodeBlock: 'insert-code-block',
   removeCodeBlock: 'remove-code-block',
   tableOfContents: 'table-of-contents',

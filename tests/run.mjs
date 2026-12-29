@@ -41,6 +41,7 @@ const entries = [
   'join-split.test',
   'transliterate.test',
   'link-convert.test',
+  'link-cleanup.test',
   'chain-registry.test',
   'typography.test',
   'chains-examples.test',

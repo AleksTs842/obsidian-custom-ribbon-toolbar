@@ -287,6 +287,7 @@ class GeneralSettingsPage extends LocalizedSettingsPage {
     next.wrapToolbar = defaults.wrapToolbar;
     next.utilitiesTabAdded = defaults.utilitiesTabAdded;
     next.insertLinkButtonAdded = defaults.insertLinkButtonAdded;
+    next.linkToolsAdded = defaults.linkToolsAdded;
     next.lineMoveItemsAdded = defaults.lineMoveItemsAdded;
     next.readableLineLengthAdded = defaults.readableLineLengthAdded;
     next.highlightMenuAdded = defaults.highlightMenuAdded;

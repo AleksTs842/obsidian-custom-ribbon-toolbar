@@ -86,8 +86,8 @@ for (const tab of data.tabs) {
     }
   }
 }
-assert.equal(actionKeys.length, 126);
-assert.equal(new Set(actionKeys).size, 126);
+assert.equal(actionKeys.length, 128);
+assert.equal(new Set(actionKeys).size, 128);
 for (const key of [
   'builtin:background-color',
   'builtin:cleanup-emphasis',
@@ -556,7 +556,7 @@ assert.ok(utilitiesTab);
 assert.equal(valid.data.tabs[2], utilitiesTab);
 assert.deepEqual(
   utilitiesTab?.groups.map(group => group.id),
-  ['utilities.processing', 'utilities.cleanup', 'utilities.lines', 'utilities.transform'],
+  ['utilities.processing', 'utilities.cleanup', 'utilities.lines', 'utilities.transform', 'utilities.links'],
 );
 const processingButtons = utilitiesTab?.groups[0].buttons ?? [];
 assert.deepEqual(
@@ -636,12 +636,12 @@ assert.deepEqual(
   transformButtons.map(button => button.builtinId ?? button.id),
   [
     'typography-quotes', 'normalize-dates', 'transliterate',
-    'utilities.transform.codeNames', 'utilities.transform.linkConvert',
+    'utilities.transform.codeNames',
   ],
 );
 assert.deepEqual(
   transformButtons.map(button => button.icon),
-  ['quote', 'calendar-clock', 'languages', 'case-sensitive', 'link-2'],
+  ['quote', 'calendar-clock', 'languages', 'case-sensitive'],
 );
 const codeNamesMenu = transformButtons[3];
 assert.equal(codeNamesMenu.kind, 'menu');
@@ -651,7 +651,12 @@ assert.deepEqual(
   codeNamesMenu.menuItems?.map(item => item.builtinId),
   ['camel-case', 'pascal-case', 'snake-case', 'kebab-case'],
 );
-const linkConversionMenu = transformButtons[4];
+const linkTools = utilitiesTab.groups[4];
+assert.deepEqual(linkTools.buttons.map(button => button.builtinId ?? button.id), [
+  'utilities.transform.linkConvert', 'unlink', 'delete-links',
+]);
+assert.deepEqual(linkTools.buttons.map(button => button.icon), ['link-2', 'unlink', 'link-2-off']);
+const linkConversionMenu = linkTools.buttons[0];
 assert.equal(linkConversionMenu.kind, 'menu');
 assert.equal(linkConversionMenu.labelKey, 'button.linkConversion');
 assert.equal(linkConversionMenu.hintKey, 'hint.linkConversion');
@@ -727,7 +732,7 @@ assert.deepEqual(
   migratedTransformGroup?.buttons.map(button => button.builtinId ?? button.id),
   [
     'normalize-dates', 'transliterate', 'utilities.transform.codeNames',
-    'utilities.transform.linkConvert', 'typography-quotes',
+    'typography-quotes',
   ],
 );
 const migratedQuotesButton = migratedTransformGroup?.buttons
@@ -1503,8 +1508,8 @@ assert.ok(menuItemFromButton(menuCopyCut, new Set())?.id);
 const transferData = createDefaultConfig();
 assert.deepEqual(summarizeSettings(transferData), {
   tabs: 5,
-  groups: 20,
-  buttons: 86,
+  groups: 21,
+  buttons: 88,
   readingButtons: 6,
   floatingButtons: 17,
 });
@@ -1519,7 +1524,7 @@ assert.equal(exportFileName(new Date(2026, 11, 8)), 'custom-ribbon-toolbar-2026-
 const imported = parseSettingsFile(exportedJson);
 assert.equal(imported.ok, true);
 if (imported.ok) {
-  assert.deepEqual(imported.summary, { tabs: 5, groups: 20, buttons: 86, readingButtons: 6, floatingButtons: 17 });
+  assert.deepEqual(imported.summary, { tabs: 5, groups: 21, buttons: 88, readingButtons: 6, floatingButtons: 17 });
   assert.equal(imported.data.reading.buttons.length, 6);
   assert.equal(imported.data.floating.buttons.length, 17);
   assert.equal(imported.repaired, false);

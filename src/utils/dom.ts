@@ -149,6 +149,7 @@ export function registerCustomIcons(): () => void {
 
 export function resolveIconName(name: string): string {
   const normalized = normalizeIconName(name);
+  if (normalized === 'link-2-off' && !iconExists(normalized)) return 'trash-2';
   return customIconNames.get(normalized) ?? normalized;
 }
 
@@ -181,10 +182,10 @@ export function iconExists(name: string): boolean {
 }
 
 export function applyIcon(parent: HTMLElement, name: string, fallback = 'command'): void {
-  const normalized = normalizeIconName(name);
-  const icon = normalized && iconExists(normalized) ? normalized : fallback;
+  const resolved = resolveIconName(name);
+  const icon = resolved && iconExists(resolved) ? resolved : resolveIconName(fallback);
   try {
-    setIcon(parent, resolveIconName(icon));
+    setIcon(parent, icon);
   } catch {
     parent.textContent = '';
   }

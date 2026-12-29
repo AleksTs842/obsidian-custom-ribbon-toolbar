@@ -53,7 +53,7 @@ Other plugins may add their own toolbars above the note or floating toolbars bes
 | --- | --- |
 | Home | History, Clipboard, Font, Paragraph, Search, Service |
 | Insert | Links, Tables, Code and equations, Note elements |
-| Utilities | Processing, Cleanup, Lines, Transformations |
+| Tools | Processing, Cleanup, Lines, Transformations, Links |
 | View | Modes, Display |
 | Table (contextual) | Rows, Columns, Alignment, Processing |
 
@@ -160,7 +160,8 @@ The contextual **Table** tab provides row and column operations, alignment, sort
 - **Transliterate** converts Russian Cyrillic letters in the selection to Latin characters.
 - **Advanced replace…** supports literal text or JavaScript regular expressions, whole words, capture-group replacements, and case preservation. Choose **Plain text**, **Markdown content**, **Everything, including frontmatter and code**, **Tables only**, **Callouts only**, or **Code only**. The Find field uses the selection or current word when it is a non-empty single line of up to 1,024 characters after trimming.
 - **Home → Paragraph → Lists and sections** renumbers lists and moves list items or heading sections with their contents.
-- **Convert Markdown links to wiki links** and **Convert wiki links to Markdown** handle internal links, headings, blocks, aliases, and attachments. Find them with **Utilities → Transformations → Link conversion**, along with **Convert bare URLs**. In **Advanced**, use **Resolve links through the vault**, **Markdown link path format**, and **Link text for headings** to control the result. With vault resolution enabled, unresolved wiki links are left unchanged. Chains use text conversion without vault resolution.
+- In **Tools → Links**, **Unlink** keeps the display text. **Delete links** removes the text as well. Both work on complete wiki links, Markdown links, and angle-bracketed web addresses in the selection or current line. They skip images, embeds, inline code, and fenced code blocks.
+- **Convert Markdown links to wiki links** and **Convert wiki links to Markdown** handle internal links, headings, blocks, aliases, and attachments. Find them with **Tools → Links → Link conversion**, along with **Convert bare URLs**. In **Advanced**, use **Resolve links through the vault**, **Markdown link path format**, and **Link text for headings** to control the result. With vault resolution enabled, unresolved wiki links are left unchanged. Chains use text conversion without vault resolution.
 
 **Utilities → Lines** shows ascending and descending sort, duplicate-line removal, and two menus for the selection or current block:
 

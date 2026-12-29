@@ -3,6 +3,7 @@ import { BUILTIN_IDS } from '../actions/builtin-ids';
 import {
   createFontHighlightButton,
   createInsertLinkButton,
+  createLinkCleanupButtons,
   createLineMoveMenuItems,
   createReadableLineLengthButton,
   createTableTab,
@@ -128,12 +129,41 @@ export function migrateRibbonStructure(tabs: TabConfig[], changed: { value: bool
   }
 }
 
+function addLinkTools(tabs: TabConfig[], makeId: MakeId): void {
+  const tools = tabs.find(tab => tab.id === 'utilities');
+  if (!tools) return;
+  const groups = tabs.flatMap(tab => tab.groups);
+  const buttons = groups.flatMap(group => group.buttons);
+  const used = new Set(buttons.map(button => button.id));
+  const actions = buttons.flatMap(button => [button, ...(button.menuItems ?? [])]);
+  const additions = createLinkCleanupButtons().filter(button => !actions.some(action =>
+    action.builtinId === button.builtinId || action.commandId === `custom-ribbon-toolbar:${button.builtinId}`,
+  ));
+  for (const button of additions) button.id = makeId(button.id, 'button', used);
+
+  // Move the actual menu (including customized items) only from its original group.
+  const transform = tools.groups.find(group => group.id === 'utilities.transform');
+  const index = transform?.buttons.findIndex(button =>
+    button.kind === 'menu' && button.id === 'utilities.transform.linkConvert',
+  ) ?? -1;
+  const menu = transform && index >= 0 ? transform.buttons.splice(index, 1) : [];
+  if (!menu.length && !additions.length) return;
+  let links = tools.groups.find(group => group.id === 'utilities.links');
+  if (!links) {
+    const id = makeId('utilities.links', 'group', new Set(groups.map(group => group.id)));
+    links = { id, hidden: false, buttons: [] };
+    tools.groups.push(links);
+  }
+  links.buttons.unshift(...menu);
+  links.buttons.push(...additions);
+}
+
 export function migrateInitialDefaults(
   tabs: TabConfig[],
   raw: Record<string, unknown>,
   changed: { value: boolean },
   makeId: MakeId,
-): { lineMoveItemsAdded: boolean; utilitiesTabAdded: boolean; insertLinkButtonAdded: boolean } {
+): { lineMoveItemsAdded: boolean; utilitiesTabAdded: boolean; insertLinkButtonAdded: boolean; linkToolsAdded: boolean } {
   // Add the line move commands to existing "Lines" menus once, before "Move list item up".
   let lineMoveItemsAdded = raw.lineMoveItemsAdded === true;
   if (!lineMoveItemsAdded) {
@@ -213,7 +243,11 @@ export function migrateInitialDefaults(
     changed.value = true;
   }
 
-  return { lineMoveItemsAdded, utilitiesTabAdded, insertLinkButtonAdded };
+  if (raw.linkToolsAdded !== true) {
+    addLinkTools(tabs, makeId);
+    changed.value = true;
+  }
+  return { lineMoveItemsAdded, utilitiesTabAdded, insertLinkButtonAdded, linkToolsAdded: true };
 }
 
 export function migrateReadingAndFontDefaults(

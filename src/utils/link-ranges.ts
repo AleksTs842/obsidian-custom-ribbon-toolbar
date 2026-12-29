@@ -7,13 +7,15 @@ export interface MarkdownLinkRange {
 }
 
 /** Locate complete link syntax, including nested brackets, destinations and titles. */
-export function markdownLinkRanges(text: string): MarkdownLinkRange[] {
+export function markdownLinkRanges(text: string, mode: 'all' | 'inline' = 'all'): MarkdownLinkRange[] {
   const ranges: MarkdownLinkRange[] = [];
   const references = new Set<string>();
   const normalize = (label: string): string => label.trim().replace(/\s+/g, ' ').toLowerCase();
-  for (const match of text.matchAll(/^[ \t]{0,3}\[([^\]\n]+)\]:[^\n]*/gm)) {
-    references.add(normalize(match[1]));
-    ranges.push({ from: match.index, to: match.index + match[0].length, labelFrom: match.index, labelTo: match.index, image: false });
+  if (mode === 'all') {
+    for (const match of text.matchAll(/^[ \t]{0,3}\[([^\]\n]+)\]:[^\n]*/gm)) {
+      references.add(normalize(match[1]));
+      ranges.push({ from: match.index, to: match.index + match[0].length, labelFrom: match.index, labelTo: match.index, image: false });
+    }
   }
   const stack: number[] = [];
   for (let index = 0; index < text.length; index += 1) {
@@ -42,6 +44,8 @@ export function markdownLinkRanges(text: string): MarkdownLinkRange[] {
       }
       if (depth !== 0) continue;
       end = cursor + 1;
+    } else if (mode === 'inline') {
+      continue;
     } else if (text[end] === '[') {
       const close = text.indexOf(']', end + 1);
       if (close < 0 || text.slice(end + 1, close).includes('\n')) continue;

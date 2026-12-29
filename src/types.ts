@@ -80,6 +80,8 @@ export interface PluginData {
   utilitiesTabAdded?: boolean;
   /** One-time marker: the link dialog button was added to the existing Links group. */
   insertLinkButtonAdded?: boolean;
+  /** One-time migration of link conversion and cleanup to Tools → Links. */
+  linkToolsAdded?: boolean;
   /** One-time marker: the line move commands were added to existing Lines menus. */
   lineMoveItemsAdded?: boolean;
   /** One-time marker: the readable line length toggle was added to the View tab and reading bar. */

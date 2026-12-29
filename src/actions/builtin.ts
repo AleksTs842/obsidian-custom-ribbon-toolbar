@@ -62,6 +62,7 @@ import type { ChainableCapability } from '../chains/types';
 import { registerChainable } from '../chains/registry';
 import { runChainPicker } from '../chains/run';
 import { openInsertLink } from './insert-link';
+import { cleanEditorLinks } from './link-cleanup';
 
 export interface BuiltinContext {
   app: App;
@@ -422,6 +423,22 @@ export const BUILTINS: BuiltinAction[] = [
     descKey: 'insertLink.description',
     icon: 'link-2',
     run: openInsertLink,
+  },
+  {
+    id: BUILTIN_IDS.unlink,
+    ...paletteCommand(BUILTIN_IDS.unlink),
+    labelKey: 'button.unlink',
+    descKey: 'desc.unlink',
+    icon: 'unlink',
+    run: ({ editor }) => { if (editor) cleanEditorLinks(editor, 'unlink'); },
+  },
+  {
+    id: BUILTIN_IDS.deleteLinks,
+    ...paletteCommand(BUILTIN_IDS.deleteLinks),
+    labelKey: 'button.deleteLinks',
+    descKey: 'desc.deleteLinks',
+    icon: 'link-2-off',
+    run: ({ editor }) => { if (editor) cleanEditorLinks(editor, 'delete'); },
   },
   {
     id: BUILTIN_IDS.undo,

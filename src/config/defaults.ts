@@ -500,6 +500,13 @@ export function createTypographyQuotesButton(
   );
 }
 
+export function createLinkCleanupButtons(): ButtonConfig[] {
+  return [
+    builtin('utilities.links.unlink', BUILTIN_IDS.unlink, 'unlink'),
+    builtin('utilities.links.delete', BUILTIN_IDS.deleteLinks, 'link-2-off'),
+  ];
+}
+
 export function createUtilitiesTab(): TabConfig {
   return tab('utilities', [
     group('utilities.processing', [
@@ -603,6 +610,9 @@ export function createUtilitiesTab(): TabConfig {
         createCodeNamingMenuItems(),
         'hint.codeNaming',
       ),
+    ]),
+    group('utilities.links', [
+      // Keep the original menu ID for saved layouts and custom hints.
       menuButton(
         'utilities.transform.linkConvert',
         'link-2',
@@ -610,6 +620,7 @@ export function createUtilitiesTab(): TabConfig {
         createLinkConversionMenuItems(),
         'hint.linkConversion',
       ),
+      ...createLinkCleanupButtons(),
     ]),
   ]);
 }
@@ -625,6 +636,7 @@ export function createDefaultConfig(): PluginData {
     lastTabId: 'home',
     utilitiesTabAdded: true,
     insertLinkButtonAdded: true,
+    linkToolsAdded: true,
     lineMoveItemsAdded: true,
     readableLineLengthAdded: true,
     highlightMenuAdded: true,
